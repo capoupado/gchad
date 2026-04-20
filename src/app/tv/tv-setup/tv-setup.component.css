@@ -1,0 +1,68 @@
+.tv-setup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: #0a0a1a;
+  color: #e0e0e0;
+  font-family: sans-serif;
+  padding: 2rem;
+}
+
+h1 { font-size: 2rem; margin-bottom: 2rem; }
+
+.tv-setup-type {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 600px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 1.1rem;
+  color: #aaa;
+}
+
+input {
+  background: #1a1a2e;
+  border: 2px solid #333366;
+  border-radius: 6px;
+  color: #e0e0e0;
+  font-size: 1.2rem;
+  padding: 0.6rem 1rem;
+  outline: none;
+}
+
+input:focus { border-color: #4fc3f7; }
+
+button {
+  background: #1a1a2e;
+  border: 2px solid #333366;
+  border-radius: 6px;
+  color: #e0e0e0;
+  font-size: 1.2rem;
+  padding: 0.6rem 1.5rem;
+  cursor: pointer;
+  outline: none;
+}
+
+button.active, button:focus { border-color: #4fc3f7; color: #fff; }
+button[disabled] { opacity: 0.4; cursor: default; }
+
+.tv-setup-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}

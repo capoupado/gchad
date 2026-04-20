@@ -1,1 +1,22 @@
-<p>TV Settings</p>
+<div class="tv-settings">
+  <div class="tv-settings-header">
+    <button (click)="back()">← Back</button>
+    <h1>Settings</h1>
+    <button (click)="addSource()">+ Add Source</button>
+  </div>
+
+  <p *ngIf="sources.length === 0" class="tv-empty">No sources added yet.</p>
+
+  <ul class="tv-source-list">
+    <li *ngFor="let s of sources" class="tv-source-item">
+      <div class="tv-source-info">
+        <span class="tv-source-name">{{ s.name }}</span>
+        <span class="tv-source-type">{{ s.source_type === 2 ? 'Xtream' : 'M3U' }}</span>
+      </div>
+      <div class="tv-source-actions">
+        <button (click)="toggleSource(s)">{{ s.enabled ? 'Disable' : 'Enable' }}</button>
+        <button class="danger" (click)="deleteSource(s)">Delete</button>
+      </div>
+    </li>
+  </ul>
+</div>

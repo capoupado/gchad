@@ -1,1 +1,36 @@
-<p>TV Setup</p>
+<div class="tv-setup">
+  <h1>Add Source</h1>
+
+  <div class="tv-setup-type">
+    <button [class.active]="sourceType === 'm3u'" (click)="sourceType = 'm3u'">M3U URL</button>
+    <button [class.active]="sourceType === 'xtream'" (click)="sourceType = 'xtream'">Xtream</button>
+  </div>
+
+  <form (ngSubmit)="submit()">
+    <label>Name
+      <input type="text" [(ngModel)]="name" name="name" placeholder="My IPTV" required />
+    </label>
+
+    <label>URL / Server
+      <input type="url" [(ngModel)]="url" name="url" placeholder="http://..." required />
+    </label>
+
+    <ng-container *ngIf="sourceType === 'xtream'">
+      <div class="tv-setup-xtream">
+        <label>Username
+          <input type="text" [(ngModel)]="username" name="username" required />
+        </label>
+        <label>Password
+          <input type="password" [(ngModel)]="password" name="password" required />
+        </label>
+      </div>
+    </ng-container>
+
+    <div class="tv-setup-actions">
+      <button type="button" (click)="cancel()">Cancel</button>
+      <button type="submit" [disabled]="!isValid || loading">
+        {{ loading ? 'Adding…' : 'Add Source' }}
+      </button>
+    </div>
+  </form>
+</div>
