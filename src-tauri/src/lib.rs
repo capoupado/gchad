@@ -136,6 +136,7 @@ pub fn run() {
             if let Ok(data_dir) = app.path().app_data_dir() {
                 utils::set_app_data_dir(data_dir);
             }
+            sql::create_or_initialize_db().expect("Failed to initialize database");
             app.manage(Mutex::new(AppState {
                 ..Default::default()
             }));
