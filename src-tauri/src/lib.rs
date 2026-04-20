@@ -133,6 +133,9 @@ pub fn run() {
             is_android,
         ])
         .setup(|app| {
+            if let Ok(data_dir) = app.path().app_data_dir() {
+                utils::set_app_data_dir(data_dir);
+            }
             app.manage(Mutex::new(AppState {
                 ..Default::default()
             }));

@@ -10,23 +10,30 @@ use crate::{
 use anyhow::{Context, Result, anyhow, bail};
 use chrono::{DateTime, Local, Utc};
 use directories::ProjectDirs;
+use std::sync::OnceLock;
+
+static APP_DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
+
+pub fn set_app_data_dir(path: PathBuf) {
+    let _ = APP_DATA_DIR.set(path);
+}
 
 pub fn get_data_dir() -> PathBuf {
+    if let Some(p) = APP_DATA_DIR.get() {
+        return p.clone();
+    }
     ProjectDirs::from("dev", "fredol", "open-tv")
         .map(|p| p.data_dir().to_owned())
-        .unwrap_or_else(|| {
-            PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| "/tmp".to_string()))
-        })
+        .unwrap_or_else(|| PathBuf::from("/data/local/tmp"))
 }
 
 pub fn get_cache_dir() -> PathBuf {
+    if let Some(p) = APP_DATA_DIR.get() {
+        return p.join("cache");
+    }
     ProjectDirs::from("dev", "fredol", "open-tv")
         .map(|p| p.cache_dir().to_owned())
-        .unwrap_or_else(|| {
-            let mut p = PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| "/tmp".to_string()));
-            p.push("cache");
-            p
-        })
+        .unwrap_or_else(|| PathBuf::from("/data/local/tmp"))
 }
 use indexmap::IndexMap;
 use regex::Regex;
