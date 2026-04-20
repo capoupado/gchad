@@ -8,6 +8,10 @@ const routes: Routes = [
   {path: "", component: HomeComponent},
   {path: "setup", component: SetupComponent},
   {path: "settings", component: SettingsComponent},
+  {
+    path: 'tv',
+    loadChildren: () => import('./tv/tv.module').then((m) => m.TvModule),
+  },
 ];
 
 @NgModule({

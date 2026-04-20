@@ -1,4 +1,6 @@
-import { Component, HostListener } from "@angular/core";
+import { Component, HostListener, OnInit } from "@angular/core";
+import { Router } from "@angular/router";
+import { invoke } from "@tauri-apps/api/core";
 import { DownloadService } from "./download.service";
 
 @Component({
@@ -6,10 +8,17 @@ import { DownloadService } from "./download.service";
   templateUrl: "./app.component.html",
   styleUrl: "./app.component.css",
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   title = "open-tv";
 
-  constructor(private download: DownloadService) {}
+  constructor(private download: DownloadService, private router: Router) {}
+
+  async ngOnInit() {
+    const isAndroid = await invoke<boolean>('is_android');
+    if (isAndroid) {
+      await this.router.navigate(['/tv']);
+    }
+  }
 
   @HostListener("document:contextmenu", ["$event"])
   onRightClick(event: MouseEvent) {
