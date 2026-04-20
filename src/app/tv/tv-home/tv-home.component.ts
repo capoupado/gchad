@@ -80,7 +80,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
       const sources = await invoke<Source[]>('get_enabled_sources');
       this.filters.source_ids = sources.map((s) => s.id!);
       if (sources.length === 0) {
-        this.router.navigate(['/tv/setup']);
+        this.router.navigate(['/tv/setup'], { replaceUrl: true });
         return;
       }
       await this.loadRows();

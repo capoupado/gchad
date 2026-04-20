@@ -71,7 +71,7 @@
 /* --- List view --- */
 .tv-list-viewport {
   flex: 1;
-  overflow: hidden;
+  min-height: 0;
 }
 
 .tv-list {

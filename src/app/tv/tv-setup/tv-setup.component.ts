@@ -18,7 +18,7 @@ export class TvSetupComponent {
   password = '';
   errorMsg = '';
 
-  constructor(private router: Router, private memory: MemoryService) {}
+  constructor(private router: Router, public memory: MemoryService) {}
 
   get isValid(): boolean {
     return !!(this.username.trim() && this.password.trim());
@@ -39,7 +39,7 @@ export class TvSetupComponent {
     this.memory.showTvSplash();
     try {
       await invoke('get_xtream', { source });
-      await this.router.navigate(['/tv']);
+      await this.router.navigate(['/tv'], { replaceUrl: true });
     } catch (e: any) {
       this.errorMsg = typeof e === 'string' ? e : (e?.message ?? 'Failed to sign in. Check your credentials.');
     } finally {
