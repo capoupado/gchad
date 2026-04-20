@@ -196,10 +196,12 @@ fn get_play_args(
         set_headers(headers, &mut args, source);
     }
     if let Some(mpv_params) = settings.mpv_params {
-        #[cfg(not(target_os = "windows"))]
+        #[cfg(all(not(target_os = "windows"), not(target_os = "android")))]
         let mut params = shell_words::split(&mpv_params)?;
         #[cfg(target_os = "windows")]
         let mut params = winsplit::split(&mpv_params);
+        #[cfg(target_os = "android")]
+        let mut params: Vec<String> = Vec::new();
         args.append(&mut params);
     }
     Ok(args)
