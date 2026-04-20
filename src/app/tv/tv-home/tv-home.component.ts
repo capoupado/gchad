@@ -114,7 +114,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     try {
       const more = await invoke<Channel[]>('search', { filters: this.filters });
       if (more.length > 0) {
-        this.rows.push(...more);
+        this.rows = [...this.rows, ...more];
         if (more.length < PAGE_SIZE) this.reachedMax = true;
       } else {
         this.reachedMax = true;
