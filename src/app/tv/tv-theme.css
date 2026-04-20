@@ -1,0 +1,21 @@
+:root {
+  --frosted-mint: #d8f3dc;
+  --celadon:      #b7e4c7;
+  --celadon-2:    #95d5b2;
+  --mint-leaf:    #74c69d;
+  --mint-leaf-2:  #52b788;
+  --sea-green:    #40916c;
+  --dark-emerald: #2d6a4f;
+  --pine-teal:    #1b4332;
+  --evergreen:    #081c15;
+
+  --tv-bg:        var(--evergreen);
+  --tv-surface:   var(--pine-teal);
+  --tv-surface-2: var(--dark-emerald);
+  --tv-border:    var(--sea-green);
+  --tv-primary:   var(--mint-leaf);
+  --tv-accent:    var(--celadon-2);
+  --tv-text:      var(--frosted-mint);
+  --tv-text-dim:  var(--celadon);
+  --tv-focus:     var(--mint-leaf-2);
+}

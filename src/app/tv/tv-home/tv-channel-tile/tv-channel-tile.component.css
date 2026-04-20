@@ -2,7 +2,7 @@
 
 .tv-tile {
   position: relative;
-  background: #1a1a2e;
+  background: var(--tv-surface-2);
   border-radius: 10px;
   overflow: hidden;
   border: 3px solid transparent;
@@ -12,8 +12,8 @@
 }
 
 .tv-tile:focus {
-  border-color: #4fc3f7;
-  box-shadow: 0 0 20px #4fc3f755;
+  border-color: var(--tv-focus);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--tv-focus) 33%, transparent);
 }
 
 .tv-tile-logo {
@@ -22,7 +22,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #12122a;
+  background: var(--tv-surface);
   overflow: hidden;
 }
 
@@ -39,7 +39,7 @@
 .tv-tile-name {
   padding: 0.5rem 0.75rem;
   font-size: 1rem;
-  color: #e0e0e0;
+  color: var(--tv-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

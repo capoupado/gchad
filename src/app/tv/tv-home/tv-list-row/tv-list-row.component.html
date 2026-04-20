@@ -1,0 +1,14 @@
+<div class="tv-row" [id]="rowId" tabindex="0" [class.focused]="focused">
+  <div class="tv-row-logo">
+    <img *ngIf="item.image" [src]="item.image" [alt]="item.name"
+         (error)="img.style.display='none'" #img loading="lazy" />
+    <span *ngIf="!item.image" class="tv-row-fallback">
+      {{ isCategory ? '📂' : '📺' }}
+    </span>
+  </div>
+  <div class="tv-row-info">
+    <div class="tv-row-name">{{ item.name }}</div>
+  </div>
+  <span *ngIf="item.favorite" class="tv-row-star">★</span>
+  <span *ngIf="isCategory" class="tv-row-arrow">›</span>
+</div>

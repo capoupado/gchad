@@ -1,0 +1,54 @@
+.tv-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--tv-bg);
+  gap: 1.5rem;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50%       { transform: scale(1.08); opacity: 1; }
+}
+
+.tv-splash-disc {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--mint-leaf), var(--dark-emerald));
+  box-shadow: 0 0 60px color-mix(in srgb, var(--tv-focus) 50%, transparent);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.tv-splash-wordmark {
+  font-size: 2.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--tv-text);
+}
+
+@keyframes fadecycle {
+  0%   { opacity: 0; transform: translateY(6px); }
+  15%  { opacity: 1; transform: translateY(0); }
+  85%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+.tv-splash-status {
+  font-size: 1.3rem;
+  color: var(--tv-text-dim);
+  animation: fadecycle 2.5s ease-in-out infinite;
+  min-height: 1.8rem;
+}
+
+.tv-splash-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 2rem;
+  font-size: 0.95rem;
+  color: var(--tv-border);
+}

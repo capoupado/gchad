@@ -4,18 +4,31 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: #0a0a1a;
-  color: #e0e0e0;
+  background: var(--tv-bg);
+  color: var(--tv-text);
   font-family: sans-serif;
   padding: 2rem;
 }
 
-h1 { font-size: 2rem; margin-bottom: 2rem; }
+.tv-setup-logo {
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+  color: var(--tv-primary);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
 
-.tv-setup-type {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 2rem;
+h1 {
+  font-size: 2.2rem;
+  margin: 0 0 0.5rem;
+  color: var(--tv-text);
+}
+
+.tv-setup-subtitle {
+  font-size: 1.1rem;
+  color: var(--tv-text-dim);
+  margin: 0 0 2.5rem;
 }
 
 form {
@@ -31,44 +44,66 @@ label {
   flex-direction: column;
   gap: 0.4rem;
   font-size: 1.1rem;
-  color: #aaa;
+  color: var(--tv-text-dim);
 }
 
 input {
-  background: #1a1a2e;
-  border: 2px solid #333366;
+  background: var(--tv-surface);
+  border: 2px solid var(--tv-border);
   border-radius: 6px;
-  color: #e0e0e0;
+  color: var(--tv-text);
   font-size: 1.2rem;
   padding: 0.6rem 1rem;
   outline: none;
 }
 
-input:focus { border-color: #4fc3f7; }
+input:focus { border-color: var(--tv-focus); }
+
+input[readonly] {
+  opacity: 0.6;
+  cursor: default;
+}
 
 button {
-  background: #1a1a2e;
-  border: 2px solid #333366;
+  background: var(--tv-surface);
+  border: 2px solid var(--tv-border);
   border-radius: 6px;
-  color: #e0e0e0;
+  color: var(--tv-text);
   font-size: 1.2rem;
   padding: 0.6rem 1.5rem;
   cursor: pointer;
   outline: none;
 }
 
-button.active, button:focus { border-color: #4fc3f7; color: #fff; }
+button:focus { border-color: var(--tv-focus); color: var(--tv-text); }
 button[disabled] { opacity: 0.4; cursor: default; }
+
+.tv-setup-submit {
+  background: var(--tv-primary);
+  border-color: var(--tv-primary);
+  color: var(--evergreen);
+  font-weight: 700;
+  font-size: 1.3rem;
+  padding: 0.75rem 2rem;
+  margin-top: 0.5rem;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+
+.tv-setup-submit:focus {
+  background: var(--tv-focus);
+  border-color: var(--tv-focus);
+  color: var(--evergreen);
+}
+
+.tv-setup-submit[disabled] {
+  background: var(--tv-surface-2);
+  border-color: var(--tv-border);
+  color: var(--tv-text-dim);
+}
 
 .tv-setup-error {
   color: #ef9a9a;
   font-size: 1rem;
   text-align: center;
-}
-
-.tv-setup-actions {
-  display: flex;
-  gap: 1rem;
-  justify-content: flex-end;
-  margin-top: 1rem;
 }

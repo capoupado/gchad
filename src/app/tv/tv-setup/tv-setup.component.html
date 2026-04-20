@@ -1,38 +1,25 @@
 <div class="tv-setup">
-  <h1>Add Source</h1>
-
-  <div class="tv-setup-type">
-    <button [class.active]="sourceType === 'm3u'" (click)="sourceType = 'm3u'">M3U URL</button>
-    <button [class.active]="sourceType === 'xtream'" (click)="sourceType = 'xtream'">Xtream</button>
-  </div>
+  <div class="tv-setup-logo">GigachadTV</div>
+  <h1>Welcome</h1>
+  <p class="tv-setup-subtitle">Sign in with your credentials to get started.</p>
 
   <form (ngSubmit)="submit()">
-    <label>Name
-      <input type="text" [(ngModel)]="name" name="name" placeholder="My IPTV" required />
+    <label>Server
+      <input type="url" [value]="serverUrl" readonly tabindex="-1" />
     </label>
 
-    <label>URL / Server
-      <input type="url" [(ngModel)]="url" name="url" placeholder="http://..." required />
+    <label>Username
+      <input type="text" [(ngModel)]="username" name="username" autocomplete="username" placeholder="Your username" />
     </label>
 
-    <ng-container *ngIf="sourceType === 'xtream'">
-      <div class="tv-setup-xtream">
-        <label>Username
-          <input type="text" [(ngModel)]="username" name="username" required />
-        </label>
-        <label>Password
-          <input type="password" [(ngModel)]="password" name="password" required />
-        </label>
-      </div>
-    </ng-container>
+    <label>Password
+      <input type="password" [(ngModel)]="password" name="password" autocomplete="current-password" placeholder="Your password" />
+    </label>
 
     <p *ngIf="errorMsg" class="tv-setup-error">{{ errorMsg }}</p>
 
-    <div class="tv-setup-actions">
-      <button type="button" (click)="cancel()">Cancel</button>
-      <button type="submit" [disabled]="!isValid || loading">
-        {{ loading ? 'Adding…' : 'Add Source' }}
-      </button>
-    </div>
+    <button type="submit" class="tv-setup-submit" [disabled]="!isValid">
+      Sign in
+    </button>
   </form>
 </div>

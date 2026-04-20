@@ -45,6 +45,11 @@ export class MemoryService {
   public IsContainer?: boolean;
   public AlwaysAskSave?: boolean;
 
+  public TvSplashVisible = false;
+
+  showTvSplash() { this.TvSplashVisible = true; }
+  hideTvSplash() { this.TvSplashVisible = false; }
+
   async tryIPC<T>(
     successMessage: string,
     errorMessage: string,

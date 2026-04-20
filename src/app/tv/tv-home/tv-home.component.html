@@ -1,3 +1,5 @@
+<app-tv-splash *ngIf="memory.TvSplashVisible"></app-tv-splash>
+
 <div class="tv-root">
   <nav class="tv-nav">
     <button
@@ -5,7 +7,7 @@
       [id]="'tv-nav-' + i"
       class="tv-nav-item"
       (focus)="focusArea = 'nav'; navFocus = i"
-      (click)="item.action()"
+      (click)="activateNav(item)"
     >{{ item.label }}</button>
   </nav>
 
@@ -21,18 +23,24 @@
 
   <div *ngIf="loading" class="tv-loading">Loading…</div>
 
-  <div class="tv-grid" *ngIf="!loading">
-    <app-tv-channel-tile
-      *ngFor="let ch of channels; let i = index"
-      [channel]="ch"
-      [tileId]="'tv-tile-' + i"
-      (focus)="focusArea = 'grid'; gridFocus = i"
-      (selected)="selectChannel($event)"
+  <cdk-virtual-scroll-viewport
+    *ngIf="!loading"
+    [itemSize]="ROW_HEIGHT"
+    class="tv-list-viewport"
+  >
+    <app-tv-list-row
+      *cdkVirtualFor="let item of rows; trackBy: trackById; let i = index"
+      [item]="item"
+      [rowId]="'tv-row-' + i"
+      [focused]="i === listFocus"
+      [isCategory]="isCategories"
+      (focus)="focusArea = 'list'; listFocus = i"
+      (activate)="onActivate($event)"
       (favoriteToggled)="toggleFavorite($event)"
-    ></app-tv-channel-tile>
+    ></app-tv-list-row>
 
-    <div *ngIf="channels.length === 0" class="tv-empty">
-      No channels found. Add a source in Settings.
+    <div *ngIf="rows.length === 0" class="tv-empty">
+      No channels found.
     </div>
-  </div>
+  </cdk-virtual-scroll-viewport>
 </div>

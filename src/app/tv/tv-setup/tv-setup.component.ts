@@ -3,6 +3,9 @@ import { Router } from '@angular/router';
 import { invoke } from '@tauri-apps/api/core';
 import { Source } from '../../models/source';
 import { SourceType } from '../../models/sourceType';
+import { MemoryService } from '../../memory.service';
+
+const GIGACHAD_URL = 'https://gigachadtv.in';
 
 @Component({
   selector: 'app-tv-setup',
@@ -10,49 +13,37 @@ import { SourceType } from '../../models/sourceType';
   styleUrl: './tv-setup.component.css',
 })
 export class TvSetupComponent {
-  sourceType: 'm3u' | 'xtream' = 'm3u';
-  name = '';
-  url = '';
+  readonly serverUrl = GIGACHAD_URL;
   username = '';
   password = '';
-  loading = false;
   errorMsg = '';
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private memory: MemoryService) {}
 
   get isValid(): boolean {
-    if (!this.name.trim()) return false;
-    if (this.sourceType === 'm3u') return !!this.url.trim();
-    return !!(this.url.trim() && this.username.trim() && this.password.trim());
+    return !!(this.username.trim() && this.password.trim());
   }
 
   async submit() {
-    if (!this.isValid || this.loading) return;
-    this.loading = true;
+    if (!this.isValid || this.memory.TvSplashVisible) return;
     this.errorMsg = '';
+    const suffix = Math.random().toString(36).slice(2, 6);
+    const source: Source = {
+      name: `gigachadtv-${this.username.trim()}-${suffix}`,
+      url: GIGACHAD_URL,
+      username: this.username.trim(),
+      password: this.password.trim(),
+      source_type: SourceType.Xtream,
+      enabled: true,
+    };
+    this.memory.showTvSplash();
     try {
-      const source: Source = {
-        name: this.name.trim(),
-        url: this.url.trim(),
-        username: this.username.trim() || undefined,
-        password: this.password.trim() || undefined,
-        source_type: this.sourceType === 'm3u' ? SourceType.M3ULink : SourceType.Xtream,
-        enabled: true,
-      };
-      if (this.sourceType === 'm3u') {
-        await invoke('get_m3u8_from_link', { source, wipe: false });
-      } else {
-        await invoke('get_xtream', { source });
-      }
+      await invoke('get_xtream', { source });
       await this.router.navigate(['/tv']);
     } catch (e: any) {
-      this.errorMsg = typeof e === 'string' ? e : (e?.message ?? 'Failed to add source');
+      this.errorMsg = typeof e === 'string' ? e : (e?.message ?? 'Failed to sign in. Check your credentials.');
     } finally {
-      this.loading = false;
+      this.memory.hideTvSplash();
     }
-  }
-
-  cancel() {
-    this.router.navigate(['/tv']);
   }
 }
