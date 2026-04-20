@@ -1,1 +1,38 @@
-<p>TV Home</p>
+<div class="tv-root">
+  <nav class="tv-nav">
+    <button
+      *ngFor="let item of navItems; let i = index"
+      [id]="'tv-nav-' + i"
+      class="tv-nav-item"
+      (focus)="focusArea = 'nav'; navFocus = i"
+      (click)="item.action()"
+    >{{ item.label }}</button>
+  </nav>
+
+  <div *ngIf="showSearch" class="tv-search-bar">
+    <input
+      id="tv-search"
+      type="search"
+      placeholder="Search channels..."
+      [(ngModel)]="searchQuery"
+      (ngModelChange)="onSearchInput($event)"
+    />
+  </div>
+
+  <div *ngIf="loading" class="tv-loading">Loading…</div>
+
+  <div class="tv-grid" *ngIf="!loading">
+    <app-tv-channel-tile
+      *ngFor="let ch of channels; let i = index"
+      [channel]="ch"
+      [tileId]="'tv-tile-' + i"
+      (focus)="focusArea = 'grid'; gridFocus = i"
+      (selected)="playChannel($event)"
+      (favoriteToggled)="toggleFavorite($event)"
+    ></app-tv-channel-tile>
+
+    <div *ngIf="channels.length === 0" class="tv-empty">
+      No channels found. Add a source in Settings.
+    </div>
+  </div>
+</div>
