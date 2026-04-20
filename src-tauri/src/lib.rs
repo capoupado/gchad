@@ -37,8 +37,14 @@ pub mod xtream;
 #[cfg(target_os = "android")]
 mod exoplayer_plugin {
     use tauri::{plugin::{Builder, TauriPlugin}, Runtime};
+
     pub fn init<R: Runtime>() -> TauriPlugin<R> {
-        Builder::new("exoplayer").build()
+        Builder::new("exoplayer")
+            .setup(|_app, api| {
+                api.register_android_plugin("dev.fredol.open_tv", "ExoPlayerPlugin")?;
+                Ok(())
+            })
+            .build()
     }
 }
 

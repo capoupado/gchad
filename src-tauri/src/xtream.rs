@@ -116,6 +116,7 @@ fn build_xtream_url(source: &mut Source) -> Result<Url> {
             .origin()
             .ascii_serialization(),
     );
+    url.set_path("/player_api.php");
     url.query_pairs_mut()
         .append_pair(
             "username",

@@ -27,7 +27,7 @@
       [channel]="ch"
       [tileId]="'tv-tile-' + i"
       (focus)="focusArea = 'grid'; gridFocus = i"
-      (selected)="playChannel($event)"
+      (selected)="selectChannel($event)"
       (favoriteToggled)="toggleFavorite($event)"
     ></app-tv-channel-tile>
 

@@ -36,6 +36,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     media_types: [MediaType.livestream, MediaType.movie, MediaType.serie],
     page: 1,
     use_keywords: false,
+    sort: 0,
   };
 
   navItems: NavItem[] = [
@@ -87,6 +88,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
 
   async setViewMode(mode: ViewMode) {
     this.filters.view_type = mode;
+    this.filters.group_id = undefined;
     this.filters.page = 1;
     this.filters.query = undefined;
     this.searchQuery = '';
@@ -110,13 +112,51 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     await this.loadChannels();
   }
 
+  async selectChannel(channel: Channel) {
+    if (this.filters.view_type === ViewMode.Categories && !this.filters.group_id) {
+      this.filters.group_id = channel.id;
+      this.filters.page = 1;
+      await this.loadChannels();
+      this.focusArea = 'grid';
+      this.gridFocus = 0;
+      setTimeout(() => this.focusGridTile(), 50);
+      return;
+    }
+    await this.playChannel(channel);
+  }
+
   async playChannel(channel: Channel) {
     try {
-      await invoke('plugin:exoplayer|play_tv', { url: channel.url, headers: {} });
+      await invoke('plugin:exoplayer|play_tv', { url: channel.url });
       await invoke('add_last_watched', { id: channel.id });
     } catch (e) {
       this.error.handleError(e, 'Failed to play channel');
     }
+  }
+
+  async goBackFromCategory() {
+    this.filters.group_id = undefined;
+    this.filters.page = 1;
+    await this.loadChannels();
+    this.gridFocus = 0;
+    setTimeout(() => this.focusGridTile(), 50);
+  }
+
+  async loadNextPage() {
+    this.filters.page++;
+    this.loading = true;
+    try {
+      const more = await invoke<Channel[]>('search', { filters: this.filters });
+      if (more.length > 0) {
+        this.channels = [...this.channels, ...more];
+      } else {
+        this.filters.page--;
+      }
+    } catch (e) {
+      this.filters.page--;
+      this.error.handleError(e, 'Failed to load more channels');
+    }
+    this.loading = false;
   }
 
   async toggleFavorite(channel: Channel) {
@@ -181,6 +221,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
       case 'ArrowRight':
         event.preventDefault();
         if (this.gridFocus < this.channels.length - 1) { this.gridFocus++; this.focusGridTile(); }
+        else this.loadNextPage();
         break;
       case 'ArrowUp':
         event.preventDefault();
@@ -195,6 +236,14 @@ export class TvHomeComponent implements OnInit, OnDestroy {
       case 'ArrowDown':
         event.preventDefault();
         if (this.gridFocus + COLS < this.channels.length) { this.gridFocus += COLS; this.focusGridTile(); }
+        else this.loadNextPage();
+        break;
+      case 'Escape':
+      case 'BrowserBack':
+        if (this.filters.group_id) {
+          event.preventDefault();
+          this.goBackFromCategory();
+        }
         break;
     }
   }

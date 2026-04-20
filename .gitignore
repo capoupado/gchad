@@ -46,3 +46,9 @@ Thumbs.db
 
 # Superpowers brainstorm sessions
 .superpowers/
+
+# Claude Code local settings
+.claude/
+
+# Tauri Android build artifacts (source files are committed, build outputs are not)
+src-tauri/gen/android/**/build/
