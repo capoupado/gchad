@@ -1,0 +1,55 @@
+:host { display: block; }
+
+.tv-tile {
+  position: relative;
+  background: #1a1a2e;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 3px solid transparent;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.1s;
+}
+
+.tv-tile:focus {
+  border-color: #4fc3f7;
+  box-shadow: 0 0 20px #4fc3f755;
+}
+
+.tv-tile-logo {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #12122a;
+  overflow: hidden;
+}
+
+.tv-tile-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tv-tile-fallback {
+  font-size: 3rem;
+}
+
+.tv-tile-name {
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  color: #e0e0e0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.tv-tile-favorite {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  color: #fdd835;
+  font-size: 1.2rem;
+}
