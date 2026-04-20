@@ -10,6 +10,24 @@ use crate::{
 use anyhow::{Context, Result, anyhow, bail};
 use chrono::{DateTime, Local, Utc};
 use directories::ProjectDirs;
+
+pub fn get_data_dir() -> PathBuf {
+    ProjectDirs::from("dev", "fredol", "open-tv")
+        .map(|p| p.data_dir().to_owned())
+        .unwrap_or_else(|| {
+            PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| "/tmp".to_string()))
+        })
+}
+
+pub fn get_cache_dir() -> PathBuf {
+    ProjectDirs::from("dev", "fredol", "open-tv")
+        .map(|p| p.cache_dir().to_owned())
+        .unwrap_or_else(|| {
+            let mut p = PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| "/tmp".to_string()));
+            p.push("cache");
+            p
+        })
+}
 use indexmap::IndexMap;
 use regex::Regex;
 use reqwest::{
@@ -321,10 +339,7 @@ pub fn create_nuke_request() -> Result<()> {
 }
 
 fn get_nuke_path() -> Result<PathBuf> {
-    let path = ProjectDirs::from("dev", "fredol", "open-tv").context("project dir not found")?;
-    let path = path.cache_dir();
-    let path = path.join("nuke.txt");
-    Ok(path)
+    Ok(get_cache_dir().join("nuke.txt"))
 }
 
 pub fn check_nuke() -> Result<()> {
@@ -333,9 +348,7 @@ pub fn check_nuke() -> Result<()> {
         return Ok(());
     }
     std::fs::remove_file(path)?;
-    let path = ProjectDirs::from("dev", "fredol", "open-tv").context("project dir not found")?;
-    let path = path.data_dir();
-    let path = path.join(sql::DB_NAME);
+    let path = get_data_dir().join(sql::DB_NAME);
     if path.exists() {
         std::fs::remove_file(path)?;
     }

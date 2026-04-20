@@ -34,10 +34,7 @@ fn init_logger() -> bool {
 }
 
 fn get_and_create_log_path() -> String {
-    let mut path = ProjectDirs::from("dev", "fredol", "open-tv")
-        .unwrap()
-        .cache_dir()
-        .to_owned();
+    let mut path = crate::utils::get_cache_dir();
     path.push("logs");
     if !path.exists() {
         std::fs::create_dir_all(&path).unwrap();

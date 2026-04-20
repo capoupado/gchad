@@ -60,6 +60,12 @@ button {
 button.active, button:focus { border-color: #4fc3f7; color: #fff; }
 button[disabled] { opacity: 0.4; cursor: default; }
 
+.tv-setup-error {
+  color: #ef9a9a;
+  font-size: 1rem;
+  text-align: center;
+}
+
 .tv-setup-actions {
   display: flex;
   gap: 1rem;

@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { invoke } from '@tauri-apps/api/core';
 import { Source } from '../../models/source';
 import { SourceType } from '../../models/sourceType';
-import { ErrorService } from '../../error.service';
 
 @Component({
   selector: 'app-tv-setup',
@@ -17,8 +16,9 @@ export class TvSetupComponent {
   username = '';
   password = '';
   loading = false;
+  errorMsg = '';
 
-  constructor(private router: Router, private error: ErrorService) {}
+  constructor(private router: Router) {}
 
   get isValid(): boolean {
     if (!this.name.trim()) return false;
@@ -29,6 +29,7 @@ export class TvSetupComponent {
   async submit() {
     if (!this.isValid || this.loading) return;
     this.loading = true;
+    this.errorMsg = '';
     try {
       const source: Source = {
         name: this.name.trim(),
@@ -39,15 +40,16 @@ export class TvSetupComponent {
         enabled: true,
       };
       if (this.sourceType === 'm3u') {
-        await invoke('get_m3u8_from_link', { source });
+        await invoke('get_m3u8_from_link', { source, wipe: false });
       } else {
         await invoke('get_xtream', { source });
       }
       await this.router.navigate(['/tv']);
-    } catch (e) {
-      this.error.handleError(e, 'Failed to add source');
+    } catch (e: any) {
+      this.errorMsg = typeof e === 'string' ? e : (e?.message ?? 'Failed to add source');
+    } finally {
+      this.loading = false;
     }
-    this.loading = false;
   }
 
   cancel() {

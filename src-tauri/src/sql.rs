@@ -32,10 +32,7 @@ fn create_connection_pool() -> Pool<SqliteConnectionManager> {
 }
 
 fn get_and_create_sqlite_db_path() -> String {
-    let mut path = ProjectDirs::from("dev", "fredol", "open-tv")
-        .unwrap()
-        .data_dir()
-        .to_owned();
+    let mut path = crate::utils::get_data_dir();
     if !path.exists() {
         std::fs::create_dir_all(&path).unwrap();
     }

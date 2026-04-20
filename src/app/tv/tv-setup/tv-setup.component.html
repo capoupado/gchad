@@ -26,6 +26,8 @@
       </div>
     </ng-container>
 
+    <p *ngIf="errorMsg" class="tv-setup-error">{{ errorMsg }}</p>
+
     <div class="tv-setup-actions">
       <button type="button" (click)="cancel()">Cancel</button>
       <button type="submit" [disabled]="!isValid || loading">
