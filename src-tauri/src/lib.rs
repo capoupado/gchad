@@ -34,6 +34,19 @@ pub mod utils;
 pub mod view_type;
 pub mod xtream;
 
+#[cfg(target_os = "android")]
+mod exoplayer_plugin {
+    use tauri::{plugin::{Builder, TauriPlugin}, Runtime};
+    pub fn init<R: Runtime>() -> TauriPlugin<R> {
+        Builder::new("exoplayer").build()
+    }
+}
+
+#[tauri::command]
+fn is_android() -> bool {
+    cfg!(target_os = "android")
+}
+
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 static ENABLE_TRAY_ICON: LazyLock<bool> = LazyLock::new(|| {
     settings::get_settings()
@@ -51,6 +64,8 @@ pub fn run() {
         let _ = window.show();
         let _ = window.set_focus();
     }));
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(exoplayer_plugin::init());
     builder
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_shell::init())
@@ -115,6 +130,7 @@ pub fn run() {
             hide_channel,
             hide_group,
             remove_from_history,
+            is_android,
         ])
         .setup(|app| {
             app.manage(Mutex::new(AppState {
