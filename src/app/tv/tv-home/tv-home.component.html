@@ -1,15 +1,28 @@
 <app-tv-splash *ngIf="memory.TvSplashVisible"></app-tv-splash>
 
 <div class="tv-root">
+
   <nav class="tv-nav">
     <button
       *ngFor="let item of navItems; let i = index"
       [id]="'tv-nav-' + i"
       class="tv-nav-item"
+      [class.active]="i === activeNavIndex"
       (focus)="focusArea = 'nav'; navFocus = i"
       (click)="activateNav(item, i)"
     >{{ item.label }}</button>
+
+    <button
+      *ngIf="showGridToggle"
+      class="tv-grid-toggle"
+      (click)="toggleGrid()"
+    >{{ gridMode ? '☰ List' : '⊞ Grid' }}</button>
   </nav>
+
+  <div *ngIf="navStack.length > 0" class="tv-breadcrumb">
+    <button class="tv-back-btn" (click)="goBack()">‹</button>
+    <span>{{ breadcrumb }}</span>
+  </div>
 
   <div *ngIf="showSearch" class="tv-search-bar">
     <input
@@ -17,14 +30,16 @@
       type="search"
       placeholder="Search channels..."
       [(ngModel)]="searchQuery"
-      (ngModelChange)="onSearchInput($event)"
+      (keydown.enter)="onSearchInput(searchQuery)"
     />
+    <button class="tv-search-confirm" (click)="onSearchInput(searchQuery)">Search</button>
   </div>
 
   <div *ngIf="loading" class="tv-loading">Loading…</div>
 
+  <!-- List view -->
   <cdk-virtual-scroll-viewport
-    *ngIf="!loading"
+    *ngIf="!loading && !gridMode"
     [itemSize]="ROW_HEIGHT"
     class="tv-list-viewport"
   >
@@ -39,9 +54,32 @@
       (favoriteToggled)="toggleFavorite($event)"
     ></app-tv-list-row>
 
-    <div *ngIf="rows.length === 0" class="tv-empty">
-      No channels found.
+    <div *ngIf="rows.length === 0" class="tv-empty">No channels found.</div>
+  </cdk-virtual-scroll-viewport>
+
+  <!-- Grid view -->
+  <cdk-virtual-scroll-viewport
+    *ngIf="!loading && gridMode"
+    [itemSize]="GRID_ROW_HEIGHT"
+    class="tv-list-viewport"
+  >
+    <div
+      *cdkVirtualFor="let rowItems of gridRows; let ri = index"
+      class="tv-grid-row"
+    >
+      <app-tv-channel-tile
+        *ngFor="let item of rowItems; let ci = index"
+        [channel]="item"
+        [tileId]="'tv-cell-' + (ri * 5 + ci)"
+        [showFavorite]="false"
+        [class.focused]="(ri * 5 + ci) === gridFocus"
+        (focus)="focusArea = 'list'; gridFocus = ri * 5 + ci"
+        (selected)="onActivate($event)"
+        (favoriteToggled)="toggleFavorite($event)"
+      ></app-tv-channel-tile>
     </div>
+
+    <div *ngIf="rows.length === 0" class="tv-empty">No channels found.</div>
   </cdk-virtual-scroll-viewport>
 
 </div>
