@@ -50,6 +50,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
   overlayOpen = false;
   overlayChannel: Channel | null = null;
   overlayFocus: 0 | 1 = 0;
+  private focusRestoreTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly ROW_HEIGHT = ROW_HEIGHT;
 
@@ -212,7 +213,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
   closeOverlay() {
     this.overlayOpen = false;
     this.overlayChannel = null;
-    setTimeout(() => this.focusListRow(this.listFocus), 50);
+    this.scheduleFocusRestore();
   }
 
   async overlayActivate() {
@@ -226,7 +227,15 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     } else {
       await this.toggleFavorite(channel);
     }
-    setTimeout(() => this.focusListRow(this.listFocus), 50);
+    this.scheduleFocusRestore();
+  }
+
+  private scheduleFocusRestore() {
+    if (this.focusRestoreTimer) clearTimeout(this.focusRestoreTimer);
+    this.focusRestoreTimer = setTimeout(() => {
+      this.focusRestoreTimer = null;
+      this.focusListRow(this.listFocus);
+    }, 50);
   }
 
   handleOverlayKey(event: KeyboardEvent) {
@@ -306,6 +315,9 @@ export class TvHomeComponent implements OnInit, OnDestroy {
       this.searchQuery = '';
       this.focusArea = 'nav';
       this.focusNavItem();
+    } else if (this.focusArea === 'nav') {
+      this.focusArea = 'list';
+      this.focusListRow(this.listFocus);
     }
   }
 
@@ -377,5 +389,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnDestroy() {}
+  ngOnDestroy() {
+    if (this.focusRestoreTimer) clearTimeout(this.focusRestoreTimer);
+  }
 }
