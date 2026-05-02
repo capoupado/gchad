@@ -4,5 +4,5 @@
     <span *ngIf="!channel.image" class="tv-tile-fallback">📺</span>
   </div>
   <div class="tv-tile-name">{{ channel.name }}</div>
-  <span *ngIf="channel.favorite" class="tv-tile-favorite">★</span>
+  <span *ngIf="showFavorite && channel.favorite" class="tv-tile-favorite">★</span>
 </div>

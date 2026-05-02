@@ -137,3 +137,67 @@
   color: var(--tv-text);
   background: var(--tv-surface-2);
 }
+
+/* --- Active tab --- */
+.tv-nav-item.active {
+  background: var(--tv-focus);
+  color: var(--tv-bg);
+  border-color: var(--tv-focus);
+}
+
+/* --- Grid toggle button --- */
+.tv-grid-toggle {
+  margin-left: auto;
+  background: var(--tv-surface-2);
+  border: 2px solid var(--tv-border);
+  border-radius: 6px;
+  color: var(--tv-text-dim);
+  font-size: 1rem;
+  padding: 0.4rem 1.2rem;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.1s;
+}
+
+.tv-grid-toggle:focus {
+  border-color: var(--tv-focus);
+  color: var(--tv-text);
+}
+
+/* --- Breadcrumb --- */
+.tv-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 2rem;
+  background: var(--tv-surface);
+  border-bottom: 1px solid var(--tv-border);
+  color: var(--tv-text-dim);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.tv-back-btn {
+  background: transparent;
+  border: none;
+  color: var(--tv-focus);
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.25rem;
+  outline: none;
+}
+
+.tv-back-btn:focus {
+  outline: 2px solid var(--tv-focus);
+  border-radius: 4px;
+}
+
+/* --- Grid view --- */
+.tv-grid-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  padding: 0.25rem 2rem;
+  box-sizing: border-box;
+}
