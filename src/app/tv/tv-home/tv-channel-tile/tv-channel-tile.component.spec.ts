@@ -39,10 +39,19 @@ describe('TvChannelTileComponent', () => {
     expect(emitted).toEqual(channel);
   });
 
-  it('shows star when channel is a favorite', () => {
+  it('shows star when channel is a favorite and showFavorite is true', () => {
     component.channel = { ...channel, favorite: true };
+    component.showFavorite = true;
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('.tv-tile-favorite')).toBeTruthy();
+  });
+
+  it('hides star when showFavorite is false even if channel.favorite is true', () => {
+    component.channel = { ...channel, favorite: true };
+    component.showFavorite = false;
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.tv-tile-favorite')).toBeNull();
   });
 });

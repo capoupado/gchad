@@ -9,6 +9,7 @@ import { Channel } from '../../../models/channel';
 export class TvChannelTileComponent {
   @Input() channel!: Channel;
   @Input() tileId!: string;
+  @Input() showFavorite = false;
   @Output() selected = new EventEmitter<Channel>();
   @Output() favoriteToggled = new EventEmitter<Channel>();
 
