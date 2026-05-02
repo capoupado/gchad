@@ -404,6 +404,12 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     if (this.rows.length === 0) return;
     const lastIdx = this.rows.length - 1;
     switch (event.key) {
+      case 'Enter':
+        event.preventDefault();
+        if (this.rows[this.gridFocus]) {
+          void this.onActivate(this.rows[this.gridFocus]);
+        }
+        break;
       case 'ArrowRight':
         event.preventDefault();
         if (this.gridFocus < lastIdx) {
