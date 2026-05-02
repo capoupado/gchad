@@ -65,10 +65,30 @@
   text-overflow: ellipsis;
 }
 
-.tv-row-star {
-  color: #fdd835;
-  font-size: 1.3rem;
+.tv-row-fav-btn {
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  color: var(--tv-text-dim);
+  font-size: 1.5rem;
   flex-shrink: 0;
+  cursor: pointer;
+  padding: 0.2rem 0.5rem;
+  line-height: 1;
+  outline: none;
+}
+
+.tv-row-fav-btn.is-favorite {
+  color: #fdd835;
+}
+
+.tv-row-fav-btn:focus {
+  border-color: var(--tv-focus);
+  color: var(--tv-text);
+}
+
+.tv-row-fav-btn.is-favorite:focus {
+  color: #fdd835;
 }
 
 .tv-row-arrow {

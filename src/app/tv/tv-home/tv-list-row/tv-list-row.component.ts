@@ -27,10 +27,11 @@ export class TvListRowComponent implements OnDestroy {
       if (event.repeat || this.pressTimer !== null) return;
       this.pressTimer = setTimeout(() => {
         this.pressTimer = null;
-        if (!this.isCategory) {
-          this.longPress.emit(this.item);
-        }
       }, LONG_PRESS_MS);
+    } else if (event.key === 'ArrowRight' && !this.isCategory) {
+      event.preventDefault();
+      event.stopPropagation();
+      (document.getElementById(this.rowId + '-fav') as HTMLElement)?.focus();
     } else if (event.key === 'ContextMenu' || event.key === 'Menu') {
       event.preventDefault();
       event.stopPropagation();
@@ -44,6 +45,22 @@ export class TvListRowComponent implements OnDestroy {
       clearTimeout(this.pressTimer);
       this.pressTimer = null;
       this.activate.emit(this.item);
+    }
+  }
+
+  onFavKeyDown(event: KeyboardEvent) {
+    switch (event.key) {
+      case 'Enter':
+        event.preventDefault();
+        event.stopPropagation();
+        this.favoriteToggled.emit(this.item);
+        (document.getElementById(this.rowId) as HTMLElement)?.focus();
+        break;
+      case 'ArrowLeft':
+        event.preventDefault();
+        event.stopPropagation();
+        (document.getElementById(this.rowId) as HTMLElement)?.focus();
+        break;
     }
   }
 

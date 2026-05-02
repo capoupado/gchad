@@ -9,6 +9,9 @@
   <div class="tv-row-info">
     <div class="tv-row-name">{{ item.name }}</div>
   </div>
-  <span *ngIf="item.favorite" class="tv-row-star">★</span>
+  <button *ngIf="!isCategory" class="tv-row-fav-btn" [id]="rowId + '-fav'" tabindex="-1"
+    [class.is-favorite]="item.favorite"
+    (click)="$event.stopPropagation(); favoriteToggled.emit(item)"
+    (keydown)="onFavKeyDown($event)">{{ item.favorite ? '★' : '☆' }}</button>
   <span *ngIf="isCategory" class="tv-row-arrow">›</span>
 </div>
