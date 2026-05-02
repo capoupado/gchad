@@ -155,4 +155,63 @@ describe('TvHomeComponent', () => {
       expect(component.gridMode).toBeFalse();
     });
   });
+
+  // --- handleGridKey ---
+
+  describe('handleGridKey', () => {
+    beforeEach(() => {
+      component.rows = Array.from({ length: 12 }, (_, i) => ({ id: i } as Channel));
+      component.gridMode = true;
+      component.gridFocus = 0;
+    });
+
+    it('ArrowRight increments gridFocus', () => {
+      component.handleGridKey(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+      expect(component.gridFocus).toBe(1);
+    });
+
+    it('ArrowRight does not exceed last index', () => {
+      component.gridFocus = 11;
+      component.handleGridKey(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+      expect(component.gridFocus).toBe(11);
+    });
+
+    it('ArrowLeft decrements gridFocus', () => {
+      component.gridFocus = 3;
+      component.handleGridKey(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+      expect(component.gridFocus).toBe(2);
+    });
+
+    it('ArrowLeft at 0 moves focus to nav', () => {
+      component.gridFocus = 0;
+      component.focusArea = 'list';
+      component.handleGridKey(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+      expect(component.focusArea).toBe('nav');
+    });
+
+    it('ArrowDown moves gridFocus down by 5', () => {
+      component.gridFocus = 1;
+      component.handleGridKey(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      expect(component.gridFocus).toBe(6);
+    });
+
+    it('ArrowDown does not move past last item', () => {
+      component.gridFocus = 9; // 9 + 5 = 14 > 11
+      component.handleGridKey(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      expect(component.gridFocus).toBe(9);
+    });
+
+    it('ArrowUp moves gridFocus up by 5', () => {
+      component.gridFocus = 7;
+      component.handleGridKey(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+      expect(component.gridFocus).toBe(2);
+    });
+
+    it('ArrowUp from first row moves focus to nav', () => {
+      component.gridFocus = 3; // row 0, so 3 - 5 < 0
+      component.focusArea = 'list';
+      component.handleGridKey(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+      expect(component.focusArea).toBe('nav');
+    });
+  });
 });
