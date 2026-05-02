@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TvSetupComponent } from './tv-setup.component';
+import { MemoryService } from '../../memory.service';
 
 describe('TvSetupComponent', () => {
   let fixture: ComponentFixture<TvSetupComponent>;
@@ -11,26 +12,39 @@ describe('TvSetupComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [TvSetupComponent],
       imports: [FormsModule, RouterTestingModule],
+      providers: [MemoryService],
     }).compileComponents();
     fixture = TestBed.createComponent(TvSetupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('starts with M3U type selected', () => {
-    expect(component.sourceType).toBe('m3u');
+  it('starts with empty username and password', () => {
+    expect(component.username).toBe('');
+    expect(component.password).toBe('');
   });
 
-  it('switches to Xtream type', () => {
-    component.sourceType = 'xtream';
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.tv-setup-xtream')).toBeTruthy();
+  it('isValid is false when username is empty', () => {
+    component.username = '';
+    component.password = 'secret';
+    expect(component.isValid).toBeFalse();
   });
 
-  it('disables submit when name is empty', () => {
-    component.name = '';
-    component.url = 'http://example.com/list.m3u';
+  it('isValid is false when password is empty', () => {
+    component.username = 'user';
+    component.password = '';
+    expect(component.isValid).toBeFalse();
+  });
+
+  it('isValid is true when both fields are filled', () => {
+    component.username = 'user';
+    component.password = 'secret';
+    expect(component.isValid).toBeTrue();
+  });
+
+  it('disables submit button when isValid is false', () => {
+    component.username = '';
+    component.password = '';
     fixture.detectChanges();
     const btn: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
     expect(btn.disabled).toBeTrue();

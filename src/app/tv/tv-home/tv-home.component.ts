@@ -47,6 +47,11 @@ export class TvHomeComponent implements OnInit, OnDestroy {
   private reachedMax = false;
   private loadingMore = false;
 
+  overlayOpen = false;
+  overlayChannel: Channel | null = null;
+  overlayFocus: 0 | 1 = 0;
+  private focusRestoreTimer: ReturnType<typeof setTimeout> | null = null;
+
   readonly ROW_HEIGHT = ROW_HEIGHT;
 
   navItems: NavItem[] = [
@@ -187,12 +192,69 @@ export class TvHomeComponent implements OnInit, OnDestroy {
       if (channel.favorite) {
         await invoke('unfavorite_channel', { channel_id: channel.id });
         channel.favorite = false;
+        if (this.view === 'favorites') {
+          this.rows = this.rows.filter((r) => r.id !== channel.id);
+          this.listFocus = Math.min(this.listFocus, Math.max(0, this.rows.length - 1));
+        }
       } else {
         await invoke('favorite_channel', { channel_id: channel.id });
         channel.favorite = true;
       }
     } catch (e) {
       this.error.handleError(e, 'Failed to update favorite');
+    }
+  }
+
+  onLongPress(channel: Channel) {
+    this.overlayChannel = channel;
+    this.overlayFocus = 0;
+    this.overlayOpen = true;
+  }
+
+  closeOverlay() {
+    this.overlayOpen = false;
+    this.overlayChannel = null;
+    this.scheduleFocusRestore();
+  }
+
+  async overlayActivate() {
+    if (!this.overlayChannel) return;
+    const channel = this.overlayChannel;
+    const action = this.overlayFocus === 0 ? 'play' : 'favorite';
+    this.overlayOpen = false;
+    this.overlayChannel = null;
+    if (action === 'play') {
+      await this.playChannel(channel);
+    } else {
+      await this.toggleFavorite(channel);
+    }
+    this.scheduleFocusRestore();
+  }
+
+  private scheduleFocusRestore() {
+    if (this.focusRestoreTimer) clearTimeout(this.focusRestoreTimer);
+    this.focusRestoreTimer = setTimeout(() => {
+      this.focusRestoreTimer = null;
+      this.focusListRow(this.listFocus);
+    }, 50);
+  }
+
+  handleOverlayKey(event: KeyboardEvent) {
+    event.preventDefault();
+    switch (event.key) {
+      case 'ArrowUp':
+        this.overlayFocus = 0;
+        break;
+      case 'ArrowDown':
+        this.overlayFocus = 1;
+        break;
+      case 'Enter':
+        this.overlayActivate();
+        break;
+      case 'Escape':
+      case 'BrowserBack':
+        this.closeOverlay();
+        break;
     }
   }
 
@@ -229,10 +291,34 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     const tag = (document.activeElement as HTMLElement)?.tagName?.toLowerCase();
     if (tag === 'input') return;
 
+    if (this.overlayOpen) {
+      this.handleOverlayKey(event);
+      return;
+    }
+
     if (this.focusArea === 'nav') {
       this.handleNavKey(event);
     } else {
       this.handleListKey(event);
+    }
+  }
+
+  @HostListener('window:native-back')
+  onNativeBack() {
+    if (this.overlayOpen) {
+      this.closeOverlay();
+      return;
+    }
+    if (this.view === 'channels' || this.filters.group_id) {
+      this.goBack();
+    } else if (this.showSearch) {
+      this.showSearch = false;
+      this.searchQuery = '';
+      this.focusArea = 'nav';
+      this.focusNavItem();
+    } else if (this.focusArea === 'nav') {
+      this.focusArea = 'list';
+      this.focusListRow(this.listFocus);
     }
   }
 
@@ -289,12 +375,6 @@ export class TvHomeComponent implements OnInit, OnDestroy {
           void this.loadMoreRows();
         }
         break;
-      case 'Enter':
-        event.preventDefault();
-        if (this.rows[this.listFocus]) {
-          this.onActivate(this.rows[this.listFocus]);
-        }
-        break;
       case 'Escape':
       case 'BrowserBack':
         event.preventDefault();
@@ -310,5 +390,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnDestroy() {}
+  ngOnDestroy() {
+    if (this.focusRestoreTimer) clearTimeout(this.focusRestoreTimer);
+  }
 }
