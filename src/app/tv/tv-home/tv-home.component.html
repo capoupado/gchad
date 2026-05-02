@@ -14,7 +14,9 @@
 
     <button
       *ngIf="showGridToggle"
+      id="tv-grid-toggle"
       class="tv-grid-toggle"
+      (focus)="focusArea = 'nav'; navFocus = navItems.length"
       (click)="toggleGrid()"
     >{{ gridMode ? '☰ List' : '⊞ Grid' }}</button>
   </nav>

@@ -302,7 +302,8 @@ export class TvHomeComponent implements OnInit, OnDestroy {
   }
 
   focusNavItem() {
-    document.getElementById(`tv-nav-${this.navFocus}`)?.focus();
+    const id = this.navFocus === this.navItems.length ? 'tv-grid-toggle' : `tv-nav-${this.navFocus}`;
+    document.getElementById(id)?.focus();
   }
 
   focusListRow(idx: number) {
@@ -344,16 +345,22 @@ export class TvHomeComponent implements OnInit, OnDestroy {
         this.navFocus = Math.max(0, this.navFocus - 1);
         this.focusNavItem();
         break;
-      case 'ArrowRight':
-        this.navFocus = Math.min(this.navItems.length - 1, this.navFocus + 1);
+      case 'ArrowRight': {
+        const maxNav = this.showGridToggle ? this.navItems.length : this.navItems.length - 1;
+        this.navFocus = Math.min(maxNav, this.navFocus + 1);
         this.focusNavItem();
         break;
+      }
       case 'ArrowDown':
         this.focusArea = 'list';
-        this.focusListRow(this.listFocus);
+        this.focusListRow(this.gridMode ? this.gridFocus : this.listFocus);
         break;
       case 'Enter':
-        void this.activateNav(this.navItems[this.navFocus], this.navFocus);
+        if (this.navFocus === this.navItems.length) {
+          this.toggleGrid();
+        } else {
+          void this.activateNav(this.navItems[this.navFocus], this.navFocus);
+        }
         break;
       case 'Escape':
       case 'BrowserBack':
