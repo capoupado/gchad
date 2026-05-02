@@ -64,16 +64,16 @@
     class="tv-list-viewport"
   >
     <div
-      *cdkVirtualFor="let rowItems of gridRows; let ri = index"
+      *cdkVirtualFor="let rowItems of gridRows; trackBy: trackByRowIndex; let ri = index"
       class="tv-grid-row"
     >
       <app-tv-channel-tile
-        *ngFor="let item of rowItems; let ci = index"
+        *ngFor="let item of rowItems; trackBy: trackById; let ci = index"
         [channel]="item"
-        [tileId]="'tv-cell-' + (ri * 5 + ci)"
+        [tileId]="'tv-cell-' + (ri * GRID_COLS + ci)"
         [showFavorite]="false"
-        [class.focused]="(ri * 5 + ci) === gridFocus"
-        (focus)="focusArea = 'list'; gridFocus = ri * 5 + ci"
+        [class.focused]="(ri * GRID_COLS + ci) === gridFocus"
+        (focus)="focusArea = 'list'; gridFocus = ri * GRID_COLS + ci"
         (selected)="onActivate($event)"
         (favoriteToggled)="toggleFavorite($event)"
       ></app-tv-channel-tile>

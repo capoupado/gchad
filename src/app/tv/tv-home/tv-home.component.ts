@@ -58,6 +58,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
 
   readonly ROW_HEIGHT = ROW_HEIGHT;
   readonly GRID_ROW_HEIGHT = GRID_ROW_HEIGHT;
+  readonly GRID_COLS = GRID_COLS;
 
   navItems: NavItem[] = [
     { label: 'Live',   tab: 'live',      mediaTypes: [MediaType.livestream] },
@@ -294,6 +295,10 @@ export class TvHomeComponent implements OnInit, OnDestroy {
 
   trackById(_: number, item: Channel) {
     return item.id;
+  }
+
+  trackByRowIndex(index: number, _: Channel[]) {
+    return index;
   }
 
   focusNavItem() {
