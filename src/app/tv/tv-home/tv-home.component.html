@@ -3,6 +3,7 @@
 <div class="tv-root">
 
   <nav class="tv-nav">
+    <img src="assets/logo.png" class="tv-nav-logo" alt="Logo" />
     <button
       *ngFor="let item of navItems; let i = index"
       [id]="'tv-nav-' + i"
@@ -72,10 +73,10 @@
       <app-tv-channel-tile
         *ngFor="let item of rowItems; trackBy: trackById; let ci = index"
         [channel]="item"
-        [tileId]="'tv-cell-' + (ri * GRID_COLS + ci)"
+        [tileId]="'tv-cell-' + (ri * gridCols + ci)"
         [showFavorite]="false"
-        [class.focused]="(ri * GRID_COLS + ci) === gridFocus"
-        (focus)="focusArea = 'list'; gridFocus = ri * GRID_COLS + ci"
+        [class.focused]="(ri * gridCols + ci) === gridFocus"
+        (focus)="focusArea = 'list'; gridFocus = ri * gridCols + ci"
         (selected)="onActivate($event)"
         (favoriteToggled)="toggleFavorite($event)"
       ></app-tv-channel-tile>

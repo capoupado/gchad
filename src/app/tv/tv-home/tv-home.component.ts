@@ -30,8 +30,7 @@ interface NavItem {
 
 const PAGE_SIZE = 36;
 const ROW_HEIGHT = 88;
-const GRID_ROW_HEIGHT = 110;
-const GRID_COLS = 5;
+const TARGET_TILE_PX = 280;
 const PRELOAD_THRESHOLD = 12;
 
 @Component({
@@ -57,8 +56,15 @@ export class TvHomeComponent implements OnInit, OnDestroy {
   private loadingMore = false;
 
   readonly ROW_HEIGHT = ROW_HEIGHT;
-  readonly GRID_ROW_HEIGHT = GRID_ROW_HEIGHT;
-  readonly GRID_COLS = GRID_COLS;
+
+  get gridCols(): number {
+    return Math.max(3, Math.floor(window.innerWidth / TARGET_TILE_PX));
+  }
+
+  get GRID_ROW_HEIGHT(): number {
+    const tileWidth = window.innerWidth / this.gridCols;
+    return Math.ceil(tileWidth * (9 / 16)) + 44;
+  }
 
   navItems: NavItem[] = [
     { label: 'Live',   tab: 'live',      mediaTypes: [MediaType.livestream] },
@@ -91,9 +97,10 @@ export class TvHomeComponent implements OnInit, OnDestroy {
   // --- Pure getters / helpers ---
 
   get gridRows(): Channel[][] {
+    const cols = this.gridCols;
     const result: Channel[][] = [];
-    for (let i = 0; i < this.rows.length; i += GRID_COLS) {
-      result.push(this.rows.slice(i, i + GRID_COLS));
+    for (let i = 0; i < this.rows.length; i += cols) {
+      result.push(this.rows.slice(i, i + cols));
     }
     return result;
   }
@@ -441,8 +448,8 @@ export class TvHomeComponent implements OnInit, OnDestroy {
         break;
       case 'ArrowDown':
         event.preventDefault();
-        if (this.gridFocus + GRID_COLS <= lastIdx) {
-          this.gridFocus += GRID_COLS;
+        if (this.gridFocus + this.gridCols <= lastIdx) {
+          this.gridFocus += this.gridCols;
           if (this.gridFocus > lastIdx - PRELOAD_THRESHOLD) {
             void this.loadMoreRows();
           }
@@ -453,8 +460,8 @@ export class TvHomeComponent implements OnInit, OnDestroy {
         break;
       case 'ArrowUp':
         event.preventDefault();
-        if (this.gridFocus >= GRID_COLS) {
-          this.gridFocus -= GRID_COLS;
+        if (this.gridFocus >= this.gridCols) {
+          this.gridFocus -= this.gridCols;
           this.scrollGridIntoView();
         } else {
           this.focusArea = 'nav';
@@ -472,7 +479,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
   }
 
   private scrollGridIntoView() {
-    const rowIdx = Math.floor(this.gridFocus / GRID_COLS);
+    const rowIdx = Math.floor(this.gridFocus / this.gridCols);
     this.viewport?.scrollToIndex(rowIdx, 'smooth');
     this.focusListRow(this.gridFocus);
   }

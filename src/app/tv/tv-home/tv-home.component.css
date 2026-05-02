@@ -12,11 +12,20 @@
 
 .tv-nav {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
-  padding: 1rem 2rem;
+  padding: 0.75rem 2rem;
   background: var(--tv-surface);
   border-bottom: 2px solid var(--tv-border);
   flex-shrink: 0;
+}
+
+.tv-nav-logo {
+  height: 44px;
+  width: auto;
+  margin-right: 1rem;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 
 .tv-nav-item {
@@ -195,9 +204,6 @@
 
 /* --- Grid view --- */
 .tv-grid-row {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.5rem;
-  padding: 0.25rem 2rem;
-  box-sizing: border-box;
+  display: flex;
+  width: 100%;
 }

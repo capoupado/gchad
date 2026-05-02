@@ -12,12 +12,10 @@
 }
 
 .tv-setup-logo {
-  font-size: 1.1rem;
-  letter-spacing: 0.2em;
-  font-weight: 700;
-  color: var(--tv-primary);
-  text-transform: uppercase;
-  margin-bottom: 0.5rem;
+  height: 90px;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: 1rem;
 }
 
 h1 {

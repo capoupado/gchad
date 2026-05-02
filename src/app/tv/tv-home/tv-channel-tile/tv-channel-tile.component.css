@@ -1,11 +1,14 @@
-:host { display: block; }
+:host {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
 
 .tv-tile {
   position: relative;
   background: var(--tv-surface-2);
-  border-radius: 10px;
   overflow: hidden;
-  border: 3px solid transparent;
+  border: 2px solid var(--tv-border);
   cursor: pointer;
   outline: none;
   transition: border-color 0.1s;
@@ -13,7 +16,8 @@
 
 .tv-tile:focus {
   border-color: var(--tv-focus);
-  box-shadow: 0 0 20px color-mix(in srgb, var(--tv-focus) 33%, transparent);
+  box-shadow: inset 0 0 0 2px var(--tv-focus);
+  z-index: 1;
 }
 
 .tv-tile-logo {
@@ -37,13 +41,17 @@
 }
 
 .tv-tile-name {
-  padding: 0.5rem 0.75rem;
-  font-size: 1rem;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.95rem;
   color: var(--tv-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: center;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .tv-tile-favorite {
