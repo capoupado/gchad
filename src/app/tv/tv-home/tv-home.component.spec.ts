@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import * as tauriCore from '@tauri-apps/api/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
@@ -15,15 +14,16 @@ describe('TvHomeComponent', () => {
   let component: TvHomeComponent;
   let fixture: ComponentFixture<TvHomeComponent>;
 
-  beforeAll(() => {
-    (tauriCore as any).invoke = jasmine.createSpy('invoke').and.returnValue(Promise.resolve([]));
-  });
-
   beforeEach(async () => {
+    const errorServiceStub = { handleError: () => {} };
+    const memoryServiceStub = { TvSplashVisible: false };
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule, ScrollingModule],
       declarations: [TvHomeComponent],
-      providers: [ErrorService, MemoryService],
+      providers: [
+        { provide: ErrorService, useValue: errorServiceStub },
+        { provide: MemoryService, useValue: memoryServiceStub },
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
     fixture = TestBed.createComponent(TvHomeComponent);

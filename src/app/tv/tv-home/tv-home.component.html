@@ -7,7 +7,7 @@
       [id]="'tv-nav-' + i"
       class="tv-nav-item"
       (focus)="focusArea = 'nav'; navFocus = i"
-      (click)="activateNav(item)"
+      (click)="activateNav(item, i)"
     >{{ item.label }}</button>
   </nav>
 
@@ -33,11 +33,10 @@
       [item]="item"
       [rowId]="'tv-row-' + i"
       [focused]="i === listFocus"
-      [isCategory]="isCategories"
+      [isCategory]="isItemCategory(item)"
       (focus)="focusArea = 'list'; listFocus = i"
       (activate)="onActivate($event)"
       (favoriteToggled)="toggleFavorite($event)"
-      (longPress)="onLongPress($event)"
     ></app-tv-list-row>
 
     <div *ngIf="rows.length === 0" class="tv-empty">
@@ -45,19 +44,4 @@
     </div>
   </cdk-virtual-scroll-viewport>
 
-  <div *ngIf="overlayOpen && overlayChannel" class="tv-overlay-backdrop" (click)="closeOverlay()">
-    <div class="tv-overlay" (click)="$event.stopPropagation()">
-      <div class="tv-overlay-title">{{ overlayChannel!.name }}</div>
-      <div
-        class="tv-overlay-option"
-        [class.focused]="overlayFocus === 0"
-        (click)="overlayFocus = 0; overlayActivate()"
-      >▶&nbsp; Play</div>
-      <div
-        class="tv-overlay-option"
-        [class.focused]="overlayFocus === 1"
-        (click)="overlayFocus = 1; overlayActivate()"
-      >{{ overlayChannel!.favorite ? '★&nbsp; Remove from Favorites' : '☆&nbsp; Add to Favorites' }}</div>
-    </div>
-  </div>
 </div>

@@ -16,15 +16,22 @@ import { ViewMode } from '../../models/viewMode';
 import { ErrorService } from '../../error.service';
 import { MemoryService } from '../../memory.service';
 
-type TvView = 'categories' | 'channels' | 'favorites' | 'search';
+interface NavState {
+  filtersSnapshot: Filters;
+  listFocus: number;
+  label: string;
+}
 
 interface NavItem {
   label: string;
-  view: TvView | 'settings';
+  tab: 'live' | 'movies' | 'series' | 'favorites' | 'search' | 'settings';
+  mediaTypes?: MediaType[];
 }
 
 const PAGE_SIZE = 36;
 const ROW_HEIGHT = 88;
+const GRID_ROW_HEIGHT = 110;
+const GRID_COLS = 5;
 const PRELOAD_THRESHOLD = 12;
 
 @Component({
@@ -42,29 +49,29 @@ export class TvHomeComponent implements OnInit, OnDestroy {
   listFocus = 0;
   showSearch = false;
   searchQuery = '';
-  view: TvView = 'categories';
-  private savedCategoryFocus = 0;
+  navStack: NavState[] = [];
+  activeNavIndex = 0;
+  gridMode = false;
+  gridFocus = 0;
   private reachedMax = false;
   private loadingMore = false;
 
-  overlayOpen = false;
-  overlayChannel: Channel | null = null;
-  overlayFocus: 0 | 1 = 0;
-  private focusRestoreTimer: ReturnType<typeof setTimeout> | null = null;
-
   readonly ROW_HEIGHT = ROW_HEIGHT;
+  readonly GRID_ROW_HEIGHT = GRID_ROW_HEIGHT;
 
   navItems: NavItem[] = [
-    { label: 'All',       view: 'categories' },
-    { label: 'Favorites', view: 'favorites' },
-    { label: 'Search',    view: 'search' },
-    { label: '⚙',         view: 'settings' },
+    { label: 'Live',   tab: 'live',      mediaTypes: [MediaType.livestream] },
+    { label: 'Movies', tab: 'movies',    mediaTypes: [MediaType.movie] },
+    { label: 'Series', tab: 'series',    mediaTypes: [MediaType.serie] },
+    { label: '★',      tab: 'favorites', mediaTypes: [MediaType.livestream, MediaType.movie, MediaType.serie] },
+    { label: '🔍',     tab: 'search',    mediaTypes: [MediaType.livestream, MediaType.movie, MediaType.serie] },
+    { label: '⚙',      tab: 'settings'  },
   ];
 
   filters: Filters = {
     source_ids: [],
     view_type: ViewMode.Categories,
-    media_types: [MediaType.livestream, MediaType.movie, MediaType.serie],
+    media_types: [MediaType.livestream],
     page: 1,
     use_keywords: false,
     sort: 0,
@@ -79,6 +86,42 @@ export class TvHomeComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     await this.loadSources();
   }
+
+  // --- Pure getters / helpers ---
+
+  get gridRows(): Channel[][] {
+    const result: Channel[][] = [];
+    for (let i = 0; i < this.rows.length; i += GRID_COLS) {
+      result.push(this.rows.slice(i, i + GRID_COLS));
+    }
+    return result;
+  }
+
+  get breadcrumb(): string {
+    return this.navStack.map(s => s.label).join(' › ');
+  }
+
+  get showGridToggle(): boolean {
+    const tab = this.navItems[this.activeNavIndex].tab;
+    return this.navStack.length > 0 && tab !== 'favorites' && tab !== 'search' && tab !== 'settings';
+  }
+
+  isItemCategory(item: Channel): boolean {
+    return item.media_type === MediaType.group
+        || item.media_type === MediaType.serie
+        || item.media_type === MediaType.season;
+  }
+
+  toggleGrid() {
+    this.gridMode = !this.gridMode;
+    this.gridFocus = 0;
+  }
+
+  private cloneFilters(): Filters {
+    return { ...this.filters, source_ids: [...this.filters.source_ids], media_types: [...this.filters.media_types] };
+  }
+
+  // --- Data loading ---
 
   async loadSources() {
     try {
@@ -104,6 +147,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
       this.reachedMax = result.length < PAGE_SIZE;
       if (resetFocus) {
         this.listFocus = 0;
+        this.gridFocus = 0;
         setTimeout(() => this.focusListRow(0), 50);
       }
     } catch (e) {
@@ -132,28 +176,32 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     this.loadingMore = false;
   }
 
-  get isCategories(): boolean {
-    return this.view === 'categories' && !this.filters.group_id;
-  }
+  // --- Navigation ---
 
-  async activateNav(item: NavItem) {
-    if (item.view === 'settings') {
+  async activateNav(item: NavItem, index: number) {
+    if (item.tab === 'settings') {
       this.router.navigate(['/tv/settings']);
       return;
     }
-    if (item.view === 'search') {
+    if (item.tab === 'search') {
       this.showSearch = !this.showSearch;
       if (this.showSearch) {
         setTimeout(() => (document.getElementById('tv-search') as HTMLInputElement)?.focus(), 50);
       }
       return;
     }
+    this.navStack = [];
+    this.gridMode = false;
+    this.gridFocus = 0;
     this.showSearch = false;
     this.searchQuery = '';
+    this.activeNavIndex = index;
     this.filters.group_id = undefined;
+    this.filters.series_id = undefined;
+    this.filters.season = undefined;
     this.filters.query = undefined;
-    this.view = item.view as TvView;
-    this.filters.view_type = item.view === 'favorites' ? ViewMode.Favorites : ViewMode.Categories;
+    this.filters.media_types = item.mediaTypes ?? [MediaType.livestream, MediaType.movie, MediaType.serie];
+    this.filters.view_type = item.tab === 'favorites' ? ViewMode.Favorites : ViewMode.Categories;
     await this.loadRows();
     this.focusArea = 'list';
   }
@@ -162,16 +210,42 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     this.filters.query = query || undefined;
     this.filters.view_type = ViewMode.All;
     this.filters.group_id = undefined;
-    this.view = 'search';
-    await this.loadRows();
+    await this.loadRows(false);
   }
 
   async onActivate(item: Channel) {
-    if (this.isCategories) {
-      this.savedCategoryFocus = this.listFocus;
+    if (item.media_type === MediaType.group) {
+      this.navStack.push({ filtersSnapshot: this.cloneFilters(), listFocus: this.listFocus, label: item.name ?? '' });
       this.filters.group_id = item.id;
       this.filters.view_type = ViewMode.All;
-      this.view = 'channels';
+      this.gridMode = false;
+      this.gridFocus = 0;
+      await this.loadRows();
+      return;
+    }
+    if (item.media_type === MediaType.serie) {
+      this.loading = true;
+      try {
+        await invoke('get_episodes', { channel: item });
+      } catch (e) {
+        this.error.handleError(e, 'Failed to load series');
+        this.loading = false;
+        return;
+      }
+      this.loading = false;
+      this.navStack.push({ filtersSnapshot: this.cloneFilters(), listFocus: this.listFocus, label: item.name ?? '' });
+      this.filters.series_id = item.stream_id;
+      this.filters.view_type = ViewMode.All;
+      this.gridMode = false;
+      this.gridFocus = 0;
+      await this.loadRows();
+      return;
+    }
+    if (item.media_type === MediaType.season) {
+      this.navStack.push({ filtersSnapshot: this.cloneFilters(), listFocus: this.listFocus, label: item.name ?? '' });
+      this.filters.season = item.stream_id;
+      this.gridMode = false;
+      this.gridFocus = 0;
       await this.loadRows();
       return;
     }
@@ -188,16 +262,17 @@ export class TvHomeComponent implements OnInit, OnDestroy {
   }
 
   async toggleFavorite(channel: Channel) {
+    if (!channel.id) return;
     try {
       if (channel.favorite) {
-        await invoke('unfavorite_channel', { channel_id: channel.id });
+        await invoke('unfavorite_channel', { channelId: channel.id });
         channel.favorite = false;
-        if (this.view === 'favorites') {
+        if (this.navItems[this.activeNavIndex].tab === 'favorites') {
           this.rows = this.rows.filter((r) => r.id !== channel.id);
           this.listFocus = Math.min(this.listFocus, Math.max(0, this.rows.length - 1));
         }
       } else {
-        await invoke('favorite_channel', { channel_id: channel.id });
+        await invoke('favorite_channel', { channelId: channel.id });
         channel.favorite = true;
       }
     } catch (e) {
@@ -205,72 +280,15 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  onLongPress(channel: Channel) {
-    this.overlayChannel = channel;
-    this.overlayFocus = 0;
-    this.overlayOpen = true;
-  }
-
-  closeOverlay() {
-    this.overlayOpen = false;
-    this.overlayChannel = null;
-    this.scheduleFocusRestore();
-  }
-
-  async overlayActivate() {
-    if (!this.overlayChannel) return;
-    const channel = this.overlayChannel;
-    const action = this.overlayFocus === 0 ? 'play' : 'favorite';
-    this.overlayOpen = false;
-    this.overlayChannel = null;
-    if (action === 'play') {
-      await this.playChannel(channel);
-    } else {
-      await this.toggleFavorite(channel);
-    }
-    this.scheduleFocusRestore();
-  }
-
-  private scheduleFocusRestore() {
-    if (this.focusRestoreTimer) clearTimeout(this.focusRestoreTimer);
-    this.focusRestoreTimer = setTimeout(() => {
-      this.focusRestoreTimer = null;
-      this.focusListRow(this.listFocus);
-    }, 50);
-  }
-
-  handleOverlayKey(event: KeyboardEvent) {
-    event.preventDefault();
-    switch (event.key) {
-      case 'ArrowUp':
-        this.overlayFocus = 0;
-        break;
-      case 'ArrowDown':
-        this.overlayFocus = 1;
-        break;
-      case 'Enter':
-        this.overlayActivate();
-        break;
-      case 'Escape':
-      case 'BrowserBack':
-        this.closeOverlay();
-        break;
-    }
-  }
-
   async goBack() {
-    this.view = 'categories';
-    this.filters.group_id = undefined;
-    this.filters.view_type = ViewMode.Categories;
-    this.filters.query = undefined;
-    this.showSearch = false;
-    this.searchQuery = '';
+    if (this.navStack.length === 0) return;
+    const prev = this.navStack.pop()!;
+    this.filters = { ...prev.filtersSnapshot, source_ids: [...prev.filtersSnapshot.source_ids], media_types: [...prev.filtersSnapshot.media_types] };
     await this.loadRows(false);
-    const idx = this.savedCategoryFocus;
-    this.listFocus = idx;
+    this.listFocus = prev.listFocus;
     setTimeout(() => {
-      this.viewport?.scrollToIndex(idx, 'auto');
-      this.focusListRow(idx);
+      this.viewport?.scrollToIndex(prev.listFocus, 'auto');
+      this.focusListRow(prev.listFocus);
     }, 80);
   }
 
@@ -283,21 +301,17 @@ export class TvHomeComponent implements OnInit, OnDestroy {
   }
 
   focusListRow(idx: number) {
-    document.getElementById(`tv-row-${idx}`)?.focus();
+    document.getElementById(this.gridMode ? `tv-cell-${idx}` : `tv-row-${idx}`)?.focus();
   }
 
   @HostListener('window:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent) {
     const tag = (document.activeElement as HTMLElement)?.tagName?.toLowerCase();
     if (tag === 'input') return;
-
-    if (this.overlayOpen) {
-      this.handleOverlayKey(event);
-      return;
-    }
-
     if (this.focusArea === 'nav') {
       this.handleNavKey(event);
+    } else if (this.gridMode) {
+      this.handleGridKey(event);
     } else {
       this.handleListKey(event);
     }
@@ -305,12 +319,8 @@ export class TvHomeComponent implements OnInit, OnDestroy {
 
   @HostListener('window:native-back')
   onNativeBack() {
-    if (this.overlayOpen) {
-      this.closeOverlay();
-      return;
-    }
-    if (this.view === 'channels' || this.filters.group_id) {
-      this.goBack();
+    if (this.navStack.length > 0) {
+      void this.goBack();
     } else if (this.showSearch) {
       this.showSearch = false;
       this.searchQuery = '';
@@ -338,7 +348,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
         this.focusListRow(this.listFocus);
         break;
       case 'Enter':
-        this.activateNav(this.navItems[this.navFocus]);
+        void this.activateNav(this.navItems[this.navFocus], this.navFocus);
         break;
       case 'Escape':
       case 'BrowserBack':
@@ -378,8 +388,8 @@ export class TvHomeComponent implements OnInit, OnDestroy {
       case 'Escape':
       case 'BrowserBack':
         event.preventDefault();
-        if (this.view === 'channels' || this.filters.group_id) {
-          this.goBack();
+        if (this.navStack.length > 0) {
+          void this.goBack();
         } else if (this.showSearch) {
           this.showSearch = false;
           this.searchQuery = '';
@@ -390,7 +400,64 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnDestroy() {
-    if (this.focusRestoreTimer) clearTimeout(this.focusRestoreTimer);
+  handleGridKey(event: KeyboardEvent) {
+    if (this.rows.length === 0) return;
+    const lastIdx = this.rows.length - 1;
+    switch (event.key) {
+      case 'ArrowRight':
+        event.preventDefault();
+        if (this.gridFocus < lastIdx) {
+          this.gridFocus++;
+          this.scrollGridIntoView();
+        }
+        break;
+      case 'ArrowLeft':
+        event.preventDefault();
+        if (this.gridFocus > 0) {
+          this.gridFocus--;
+          this.scrollGridIntoView();
+        } else {
+          this.focusArea = 'nav';
+          this.focusNavItem();
+        }
+        break;
+      case 'ArrowDown':
+        event.preventDefault();
+        if (this.gridFocus + GRID_COLS <= lastIdx) {
+          this.gridFocus += GRID_COLS;
+          if (this.gridFocus > lastIdx - PRELOAD_THRESHOLD) {
+            void this.loadMoreRows();
+          }
+          this.scrollGridIntoView();
+        } else {
+          void this.loadMoreRows();
+        }
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        if (this.gridFocus >= GRID_COLS) {
+          this.gridFocus -= GRID_COLS;
+          this.scrollGridIntoView();
+        } else {
+          this.focusArea = 'nav';
+          this.focusNavItem();
+        }
+        break;
+      case 'Escape':
+      case 'BrowserBack':
+        event.preventDefault();
+        if (this.navStack.length > 0) {
+          void this.goBack();
+        }
+        break;
+    }
   }
+
+  private scrollGridIntoView() {
+    const rowIdx = Math.floor(this.gridFocus / GRID_COLS);
+    this.viewport?.scrollToIndex(rowIdx, 'smooth');
+    this.focusListRow(this.gridFocus);
+  }
+
+  ngOnDestroy() {}
 }
