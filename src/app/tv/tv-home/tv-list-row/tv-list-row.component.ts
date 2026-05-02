@@ -24,7 +24,7 @@ export class TvListRowComponent implements OnDestroy {
     if (event.key === 'Enter') {
       event.preventDefault();
       event.stopPropagation();
-      if (this.pressTimer !== null) return;
+      if (event.repeat || this.pressTimer !== null) return;
       this.pressTimer = setTimeout(() => {
         this.pressTimer = null;
         if (!this.isCategory) {

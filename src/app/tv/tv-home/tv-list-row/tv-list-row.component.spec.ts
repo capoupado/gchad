@@ -63,4 +63,11 @@ describe('TvListRowComponent', () => {
     fixture.nativeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true }));
     expect(emitted).toEqual(channel);
   });
+
+  it('emits favoriteToggled on Menu key', () => {
+    let emitted: Channel | undefined;
+    component.favoriteToggled.subscribe((c) => (emitted = c));
+    fixture.nativeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Menu', bubbles: true }));
+    expect(emitted).toEqual(channel);
+  });
 });

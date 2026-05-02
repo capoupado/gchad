@@ -289,12 +289,6 @@ export class TvHomeComponent implements OnInit, OnDestroy {
           void this.loadMoreRows();
         }
         break;
-      case 'Enter':
-        event.preventDefault();
-        if (this.rows[this.listFocus]) {
-          this.onActivate(this.rows[this.listFocus]);
-        }
-        break;
       case 'Escape':
       case 'BrowserBack':
         event.preventDefault();
