@@ -194,6 +194,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
         channel.favorite = false;
         if (this.view === 'favorites') {
           this.rows = this.rows.filter((r) => r.id !== channel.id);
+          this.listFocus = Math.min(this.listFocus, Math.max(0, this.rows.length - 1));
         }
       } else {
         await invoke('favorite_channel', { channel_id: channel.id });
