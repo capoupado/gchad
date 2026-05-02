@@ -235,7 +235,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
       }
       this.loading = false;
       this.navStack.push({ filtersSnapshot: this.cloneFilters(), listFocus: this.listFocus, label: item.name ?? '' });
-      this.filters.series_id = item.stream_id;
+      this.filters.series_id = item.url ? parseInt(item.url, 10) : undefined;
       this.filters.view_type = ViewMode.All;
       this.gridMode = false;
       this.gridFocus = 0;
@@ -244,7 +244,7 @@ export class TvHomeComponent implements OnInit, OnDestroy {
     }
     if (item.media_type === MediaType.season) {
       this.navStack.push({ filtersSnapshot: this.cloneFilters(), listFocus: this.listFocus, label: item.name ?? '' });
-      this.filters.season = item.stream_id;
+      this.filters.season = item.id ?? undefined;
       this.gridMode = false;
       this.gridFocus = 0;
       await this.loadRows();
