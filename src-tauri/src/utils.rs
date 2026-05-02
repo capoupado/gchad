@@ -52,8 +52,10 @@ use tauri::{AppHandle, Emitter, State};
 use tokio::io::AsyncWriteExt;
 use tokio::sync::Mutex;
 use tokio_util::sync::CancellationToken;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use which::which;
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 const MACOS_POTENTIAL_PATHS: [&str; 3] = [
     "/opt/local/bin",    // MacPorts
     "/opt/homebrew/bin", // Homebrew on AARCH64 Mac
@@ -277,6 +279,7 @@ fn get_download_path(file_name: String) -> Result<String> {
     path.push(file_name);
     Ok(path.to_string_lossy().to_string())
 }
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub fn get_bin(bin: &str) -> String {
     if OS == "linux" || which(bin).is_ok() {
         return bin.to_string();
@@ -286,6 +289,7 @@ pub fn get_bin(bin: &str) -> String {
     return get_bin_from_deps(bin);
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn get_bin_from_deps(bin: &str) -> String {
     let mut path = current_exe().unwrap();
     path.pop();
@@ -294,6 +298,7 @@ fn get_bin_from_deps(bin: &str) -> String {
     return path.to_string_lossy().to_string();
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub fn find_macos_bin(bin: &str) -> String {
     return MACOS_POTENTIAL_PATHS
         .iter()

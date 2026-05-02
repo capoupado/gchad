@@ -8,8 +8,10 @@ use tauri::{AppHandle, Manager, State};
 use tokio::sync::Mutex;
 use types::{
     AppState, Channel, CustomChannel, CustomChannelExtraData, EPG, EPGNotify, Filters, Group,
-    IdName, NetworkInfo, Settings, Source,
+    IdName, Settings, Source,
 };
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+use types::NetworkInfo;
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 use {
     std::sync::LazyLock,
@@ -24,7 +26,9 @@ pub mod epg;
 pub mod log;
 pub mod m3u;
 pub mod media_type;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub mod mpv;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub mod restream;
 pub mod settings;
 pub mod share;
@@ -74,14 +78,16 @@ pub fn run() {
     }));
     #[cfg(target_os = "android")]
     let builder = builder.plugin(exoplayer_plugin::init());
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    let builder = builder.plugin(tauri_plugin_shell::init());
     builder
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             get_m3u8,
             get_m3u8_from_link,
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             play,
             get_settings,
             update_settings,
@@ -123,17 +129,24 @@ pub fn run() {
             remove_epg,
             get_epg_ids,
             on_start_check_epg,
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             start_restream,
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             stop_restream,
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             watch_self,
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             get_network_info,
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             share_restream,
             add_last_watched,
             backup_favs,
             restore_favs,
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             abort_download,
             clear_history,
             is_container,
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             cancel_play,
             hide_channel,
             hide_group,
@@ -240,6 +253,7 @@ async fn get_m3u8_from_link(source: Source) -> Result<(), String> {
         .map_err(map_err_frontend)
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 async fn play(
     channel: Channel,
@@ -473,6 +487,7 @@ async fn download(
         .map_err(map_err_frontend)
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 async fn abort_download(
     state: State<'_, Mutex<AppState>>,
@@ -521,6 +536,7 @@ async fn on_start_check_epg(
         .map_err(map_err_frontend)
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 async fn start_restream(
     port: u16,
@@ -533,6 +549,7 @@ async fn start_restream(
         .map_err(map_err_frontend)
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 async fn stop_restream(state: State<'_, Mutex<AppState>>) -> Result<(), String> {
     crate::restream::stop_restream(state)
@@ -540,6 +557,7 @@ async fn stop_restream(state: State<'_, Mutex<AppState>>) -> Result<(), String> 
         .map_err(map_err_frontend)
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 async fn watch_self(port: u16, state: State<'_, Mutex<AppState>>) -> Result<(), String> {
     restream::watch_self(port, state)
@@ -547,11 +565,13 @@ async fn watch_self(port: u16, state: State<'_, Mutex<AppState>>) -> Result<(), 
         .map_err(map_err_frontend)
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 async fn get_network_info() -> Result<NetworkInfo, String> {
     restream::get_network_info().await.map_err(map_err_frontend)
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command(async)]
 fn share_restream(address: String, channel: Channel, path: String) -> Result<(), String> {
     restream::share_restream(address, channel, path).map_err(map_err_frontend)
@@ -582,6 +602,7 @@ fn is_container() -> bool {
     utils::is_container()
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 async fn cancel_play(
     source_id: i64,
