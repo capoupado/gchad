@@ -1,151 +1,188 @@
-# Fred TV (Formerly Open TV)
+# GigachadTV
 
-Completely rewritten to accommodate new features and to be even speedier, Fred TV has been carefully crafted to deliver the best IPTV experience.
+A fast, cross-platform IPTV application built with **Tauri v2** (Rust) and **Angular 17**. Supports M3U, Xtream, and Stalker sources, plays streams via `mpv`, and includes recording, re-streaming, EPG, favorites, and custom channels.
 
-<a href="https://apps.microsoft.com/detail/9PBWX3RKR1QX?launch=true&mode=mini">
-	<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="350"/>
-</a>
-<a href="https://flathub.org/apps/dev.fredol.open-tv">
-  <img src="https://dl.flathub.org/assets/badges/flathub-badge-en.svg" width="300"/>
-</a>
-<a href="https://aur.archlinux.org/packages/open-tv-bin">
-  <img src="https://raw.githubusercontent.com/Fredolx/open-tv/refs/heads/main/readme_imgs/aur-open-tv.svg" width="350" />
-</a>
-<a href="https://apps.apple.com/ca/app/open-tv-open-source-iptv/id6742751800">
-  <img src="https://raw.githubusercontent.com/Fredolx/open-tv/refs/heads/main/readme_imgs/app-store.svg" width=300 />
-</a>
-<a href="https://play.google.com/store/apps/details?id=dev.fredol.open_tv">
-  <img src="https://raw.githubusercontent.com/Fredolx/open-tv/refs/heads/main/readme_imgs/gplay.png">
-</a>
+Forked from [open-tv](https://github.com/Fredolx/open-tv) by Fredolx.
 
-# This project NEEDS your help. Please consider donating on [Github](https://github.com/sponsors/Fredolx), [Paypal](https://paypal.me/fredolx) or directly by [crypto](#donate-crypto-thank-you)
-I've been developing and maintaining this project alone and for entirely for free over the past 2 years. I am in dire need of support to continue developing this project. I've never added annoying donation pop-ups or anything of the sort to make sure you have the fastest and cleanest IPTV experience and I'm committed to keep this project FREE & OPEN-SOURCE. To keep that commitment, I need your support!
+## Features
 
-![Image of the app](https://github.com/Fredolx/open-tv/blob/main/screenshots/demo1.png)
-
-## Features:
-- Import your IPTV channels from any source (M3U File, M3U link, Xtream) 🗃️
-- Record while watching 🎥
-- Multi IPTV sources 🎊
-- Control the UI from a TV remote 📺
-- Super low RAM usage, crazy speeds, and instant search 🚅
-- Refresh your sources when you need it 🔄
-- Add channels to favorites 🌟
-- Make your own custom channels
-- Share your custom channels with friends
-- Re-stream channels to friends or other devices (phone, tv)
+- Import channels from M3U files, M3U URLs, or Xtream sources
+- Multi-source support
+- Record while watching
+- Re-stream channels to other devices
+- EPG (Electronic Program Guide) notifications
+- Favorites and custom channels
+- Share custom channels
+- TV remote navigation support
+- Extremely low RAM usage with instant search
 
 ## Prerequisites
-If you are on Windows or use the flatpak on Linux; SKIP THIS PART. 
 
-The app depends on mpv, ffmpeg and yt-dlp. 
-If you are on MacOS, you must use Brew or MacPorts to install those dependencies. 
+### All platforms
 
-On Fedora, you must add rpmfusion to install those packages.
+- [Node.js](https://nodejs.org/) (LTS recommended)
+- [pnpm](https://pnpm.io/) — `npm install -g pnpm`
+- [Rust](https://rustup.rs/) (stable toolchain)
+- [Tauri CLI prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS
 
-On Debian or LTS distro, I would strongly suggest using a backport for yt-dlp.
+### Media dependencies (skip on Windows — bundled in the installer)
 
-The Windows build **comes with mpv included** (.msi), but you can still install mpv from a package manager of your choice to always have the latest version installed
+| Platform | Command |
+|---|---|
+| macOS | `brew install mpv ffmpeg yt-dlp` |
+| Arch | `sudo pacman -Syu mpv ffmpeg yt-dlp` |
+| Fedora | `sudo dnf install mpv ffmpeg yt-dlp` (add rpmfusion first) |
+| Debian/Ubuntu | `sudo apt install mpv ffmpeg yt-dlp` |
+| OpenSUSE | `sudo zypper install mpv ffmpeg yt-dlp` |
+
+### Android (only if building for Android)
+
+1. Install [Android Studio](https://developer.android.com/studio)
+2. Via SDK Manager, install:
+   - Android SDK (API 24+)
+   - NDK version `26.1.10909125`
+3. Add Android targets to Rust:
+   ```bash
+   rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+   ```
+4. Copy `.cargo/config.toml.example` to `.cargo/config.toml` and replace `<NDK_PATH>` and `<HOST>` with your actual paths:
+   - `<NDK_PATH>` example (Windows): `C:/Users/YourName/AppData/Local/Android/Sdk/ndk/26.1.10909125`
+   - `<HOST>` example (Windows): `windows-x86_64` | macOS: `darwin-x86_64` | Linux: `linux-x86_64`
+
+## Development
+
+```bash
+# Install JS dependencies
+pnpm install
+
+# Run Angular dev server only (frontend at http://localhost:4200)
+pnpm start
+
+# Run full app in dev mode (Angular + Tauri)
+pnpm tauri dev
+
+# Run unit tests
+pnpm test
+
+# Type-check Rust only
+cd src-tauri && cargo check
+```
+
+## Building
+
+### Desktop
+
+```bash
+# Full production build (all targets)
+pnpm build
+
+# Linux-specific bundles only
+pnpm tauri build -- --bundles deb,rpm
+```
+
+Build artifacts:
+- **Windows**: `src-tauri/target/release/bundle/msi/`
+- **Linux .deb**: `src-tauri/target/release/bundle/deb/`
+- **Linux .rpm**: `src-tauri/target/release/bundle/rpm/`
+- **macOS**: `src-tauri/target/release/bundle/dmg/`
+
+### Android
+
+Use the included `deploy-android.sh` script to build and sideload to a connected device:
+
+```bash
+# Build and install release APK for armv7 (default)
+./deploy-android.sh
+
+# Build for arm64
+./deploy-android.sh arm64
+
+# Build a debug APK for arm64
+./deploy-android.sh arm64 debug
+```
+
+Supported targets: `armv7`, `arm64`, `i686`, `x86_64`.
+
+The script calls `pnpm tauri android build`, then uninstalls the old APK and installs the new one via `adb`. Make sure `adb` is in your PATH and your device has USB debugging enabled.
+
+## Architecture
+
+The app follows a two-layer structure:
+
+**Frontend** (`src/app/`) — Angular 17, communicates with Rust via `invoke()` from `@tauri-apps/api/core`.
+
+**Backend** (`src-tauri/src/`) — Rust/Tauri. IPC commands are registered in `lib.rs` via `tauri::generate_handler![]`.
+
+### Key backend modules
+
+| File | Responsibility |
+|---|---|
+| `sql.rs` | SQLite access via r2d2 connection pool, schema migrations |
+| `m3u.rs` | M3U/M3U8 parsing |
+| `xtream.rs` | Xtream Codes API (VOD, series, live, EPG) |
+| `stalker.rs` | Stalker/MAG portal protocol |
+| `mpv.rs` | Spawns and controls the mpv process |
+| `restream.rs` | Local HTTP re-streaming via warp |
+| `epg.rs` | EPG notification scheduling |
+| `settings.rs` | App settings (stored as key-value in SQLite) |
+| `types.rs` | Shared Rust types |
+
+### Key frontend services
+
+| File | Responsibility |
+|---|---|
+| `memory.service.ts` | Singleton in-memory app state |
+| `error.service.ts` | Centralized error display |
+| `download.service.ts` | Download progress tracking |
+
+### Routes
+
+| Path | Component |
+|---|---|
+| `/` | `HomeComponent` — main channel grid |
+| `/setup` | `SetupComponent` — first-time source wizard |
+| `/settings` | `SettingsComponent` — source and app settings |
+
+### IPC pattern
 
 ```
-brew install mpv ffmpeg yt-dlp #MacOS
-sudo dnf install mpv ffmpeg yt-dlp #Fedora
-sudo zypper install mpv ffmpeg yt-dlp #OpenSUSE
-sudo pacman -Syu mpv ffmpeg yt-dlp #Arch
-sudo apt install mpv ffmpeg yt-dlp #Debian/Ubuntu
-scoop install mpv ffmpeg yt-dlp # Windows
-choco install mpv ffmpeg yt-dlp # Windows alternative
+Frontend: invoke("command_name", { args })
+  → Rust: #[tauri::command] fn → Result<T, String>
 ```
 
-## Docker
-You can install Fred TV using Docker. It wouldn't necessarily be the recommended way to install it, but it's now possible.
-You should always install Fred TV from either Releases or Flatpak on Linux.
+### Database location
 
-For Nvidia GPUs:
-```
-docker run --rm -it \
-  --net=host \
-  --env="DISPLAY" \
-  --volume="/tmp/.X11-unix:/tmp/.X11-unix:rw" \
-  --volume="$HOME/.Xauthority:/root/.Xauthority:rw" \
-  --volume="$HOME/.local/share/open-tv:/root/.local/share/open-tv" \
-  --gpus all \
-  ghcr.io/fredolx/open-tv:latest
-```
-For everyone else (Intel, AMD):
-```
-docker run --rm -it \
-  --net=host \
-  --env="DISPLAY" \
-  --volume="/tmp/.X11-unix:/tmp/.X11-unix:rw" \
-  --volume="$HOME/.Xauthority:/root/.Xauthority:rw" \
-  --volume="$HOME/.local/share/open-tv:/root/.local/share/open-tv" \
-  --device /dev/dri \
-  ghcr.io/fredolx/open-tv:latest
-```
+| Platform | Path |
+|---|---|
+| Windows | `%APPDATA%\dev.fredol\open-tv\data\db.sqlite` |
+| macOS | `~/Library/Application Support/dev.fredol.open-tv/db.sqlite` |
+| Linux | `~/.local/share/open-tv/db.sqlite` |
 
+## Contributing
 
-## Feedback
-Feel free to submit any kind of feedback by creating a new issue.
+1. Fork the repo and create a branch from `main`
+2. Run `pnpm install` and confirm `pnpm tauri dev` launches
+3. Make your changes — keep commits focused and descriptive
+4. Run `pnpm test` and `cargo check` to verify nothing is broken
+5. Open a pull request with a clear description of what changed and why
+
+If you're adding a new Tauri IPC command, register it in `src-tauri/src/lib.rs` inside `tauri::generate_handler![]`.
 
 ## Hotkeys
-* F1: Help
-* Ctrl + a: Show all channels
-* Ctrl + s: Show categories
-* Ctrl + d: Show favorites
-* Ctrl + f: Search
-* Ctrl + q: Enable/Disable livestreams
-* Ctrl + w: Enable/Disable movies
-* Ctrl + e: Enable/Disable series
-* Backspace/Esc: Go back
-* Arrow keys/Tab/Shift+Tab: Navigation
 
-If you have a tv remote or air mouse that has slightly different bindings for general nav (back, up, down, left, right),
-please open an issue and I will add them if it's feasible. Otherwise, you can still use hwdb to make them match Fred TV's bindings.
+| Key | Action |
+|---|---|
+| `F1` | Help |
+| `Ctrl+A` | Show all channels |
+| `Ctrl+S` | Show categories |
+| `Ctrl+D` | Show favorites |
+| `Ctrl+F` | Search |
+| `Ctrl+Q` | Toggle livestreams |
+| `Ctrl+W` | Toggle movies |
+| `Ctrl+E` | Toggle series |
+| `Backspace` / `Esc` | Go back |
+| Arrow keys / Tab | Navigation |
 
-## Settings explained
+## License
 
-**Stream Caching**
-
-Why enabling:
-  - If you have a slow internet connection/IPTV provider causing the stream to pause often
-
-Why disabling: 
-  - If the stream often drops completely. It will prevent the stream from jumping too far ahead/behind
-  - If you have a good internet/provider and want lower latency
-  - Can prevent some weird bugs/slowdowns
-
-## Donate Crypto (Thank you!)
-BTC:
-```
-bc1q7v27u4mrxhtqzl97pcp4vl52npss760epsheu3
-```
-
-ETH:
-```
-0x171D5B628eff75c98c141aD5584FffA209274365
-```
-
-LTC:
-```
-ltc1qzxgp2grt9ayvpv0dur7lgzgf88yp09h2ytmga0
-```
-
-BCH:
-```
-bitcoincash:qz4mauqyytkvhp9yze0qhgn2nnlv4z5glckyysxg2n
-```
-
-SOL:
-```
-AM7roSrxBKrS5mG7q6aXnQHZKh3ArtBxvG3x1B1VjKhj
-```
-
-BNB:
-```
-0x0C8C5217a8044b3736aD82CCFB9f099597b65253
-```
-
-## Disclaimer
-
-Fred TV is an independent open-source project created to provide a fast and powerful IPTV experience. The name "Fred TV" is used solely to represent this specific software and its purpose as described in the project documentation. Any other software, applications, or products bearing the same or similar name are unrelated to this project. Any resemblance to other software or applications is purely coincidental and unintended. We do not intend to cause confusion or imply affiliation with any other products or organizations that may share a similar name.
+[GPL-3.0](LICENSE)

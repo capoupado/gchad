@@ -1,0 +1,32 @@
+# Copy this file to .cargo/config.toml and update the paths to match your NDK installation.
+# NDK version 26.1.10909125 (or compatible) is required. Install via Android Studio SDK Manager.
+# Typical NDK path on each platform:
+#   Windows: %LOCALAPPDATA%\Android\Sdk\ndk\<version>
+#   macOS/Linux: ~/Android/Sdk/ndk/<version>
+
+[target.armv7-linux-androideabi]
+linker = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/armv7a-linux-androideabi24-clang.cmd"
+ar     = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/llvm-ar"
+
+[target.aarch64-linux-android]
+linker = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/aarch64-linux-android24-clang.cmd"
+ar     = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/llvm-ar"
+
+[target.i686-linux-android]
+linker = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/i686-linux-android24-clang.cmd"
+ar     = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/llvm-ar"
+
+[target.x86_64-linux-android]
+linker = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/x86_64-linux-android24-clang.cmd"
+ar     = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/llvm-ar"
+
+[env]
+ANDROID_NDK_HOME           = "<NDK_PATH>"
+CC_armv7_linux_androideabi  = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/armv7a-linux-androideabi24-clang.cmd"
+CC_aarch64_linux_android    = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/aarch64-linux-android24-clang.cmd"
+CC_i686_linux_android       = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/i686-linux-android24-clang.cmd"
+CC_x86_64_linux_android     = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/x86_64-linux-android24-clang.cmd"
+AR_armv7_linux_androideabi  = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/llvm-ar"
+AR_aarch64_linux_android    = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/llvm-ar"
+AR_i686_linux_android       = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/llvm-ar"
+AR_x86_64_linux_android     = "<NDK_PATH>/toolchains/llvm/prebuilt/<HOST>/bin/llvm-ar"

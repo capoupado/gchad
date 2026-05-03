@@ -52,3 +52,12 @@ Thumbs.db
 
 # Tauri Android build artifacts (source files are committed, build outputs are not)
 src-tauri/gen/android/**/build/
+
+# Rust build artifacts
+src-tauri/target/
+
+# Machine-specific Android NDK toolchain paths (see .cargo/config.toml.example)
+.cargo/config.toml
+
+# npm lock file (this project uses pnpm — use pnpm-lock.yaml)
+package-lock.json

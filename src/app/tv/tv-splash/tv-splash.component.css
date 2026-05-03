@@ -15,9 +15,19 @@
   50%       { transform: scale(1.08); opacity: 1; }
 }
 
+.tv-splash-logo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+  height: 160px;
+}
+
 .tv-splash-disc {
-  width: 120px;
-  height: 120px;
+  position: absolute;
+  width: 140px;
+  height: 140px;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, var(--mint-leaf), var(--dark-emerald));
   box-shadow: 0 0 60px color-mix(in srgb, var(--tv-focus) 50%, transparent);
@@ -25,9 +35,11 @@
 }
 
 .tv-splash-logo {
+  position: relative;
   height: 120px;
   width: auto;
   object-fit: contain;
+  z-index: 1;
 }
 
 @keyframes fadecycle {
